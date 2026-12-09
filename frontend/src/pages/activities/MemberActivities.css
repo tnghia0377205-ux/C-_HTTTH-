@@ -1,0 +1,306 @@
+﻿.member-activities-page {
+    padding: 28px;
+    color: #172033;
+}
+
+.member-activities-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 25px;
+}
+
+.member-activities-eyebrow {
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+}
+
+.member-activities-header h1 {
+    font-size: 30px;
+    margin: 8px 0;
+}
+
+.member-activities-header p {
+    color: #64748b;
+    margin: 0;
+}
+
+.member-refresh-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 16px;
+    border: 1px solid #dbe3ef;
+    background: white;
+    border-radius: 9px;
+    cursor: pointer;
+}
+
+.member-activity-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.member-activity-stat {
+    background: white;
+    border: 1px solid #e5eaf2;
+    border-radius: 13px;
+    padding: 20px;
+}
+
+.member-activity-stat span {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.member-activity-stat strong {
+    display: block;
+    font-size: 27px;
+    margin-top: 9px;
+    color: #1d4ed8;
+}
+
+.member-activity-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 25px 0 18px;
+    color: #64748b;
+}
+
+.member-activity-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: white;
+    border: 1px solid #dbe3ef;
+    border-radius: 10px;
+    padding: 0 14px;
+    width: min(420px, 100%);
+}
+
+.member-activity-search input {
+    width: 100%;
+    padding: 13px 0;
+    border: none;
+    outline: none;
+}
+
+.member-activity-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.member-activity-card {
+    background: white;
+    border: 1px solid #e5eaf2;
+    border-radius: 15px;
+    padding: 21px;
+    box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04);
+}
+
+.member-activity-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.member-activity-status,
+.member-registered-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border-radius: 20px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.member-activity-status.upcoming {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.member-activity-status.ongoing {
+    background: #eaf6ff;
+    color: #087bd4;
+}
+
+.member-activity-status.completed {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.member-activity-status.cancelled {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.member-registered-label {
+    background: #eaf6ff;
+    color: #087bd4;
+}
+
+.member-activity-card h3 {
+    font-size: 19px;
+    margin: 19px 0 10px;
+}
+
+.member-activity-description {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 44px;
+}
+
+.member-activity-info {
+    display: grid;
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.member-activity-info div {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    color: #475569;
+    font-size: 13px;
+}
+
+.member-activity-info svg {
+    flex-shrink: 0;
+    color: #2563eb;
+}
+
+.member-register-btn,
+.member-cancel-btn,
+.member-disabled-btn {
+    width: 100%;
+    border: none;
+    border-radius: 9px;
+    padding: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.member-register-btn {
+    background: #2563eb;
+    color: white;
+}
+
+.member-register-btn:hover {
+    background: #1d4ed8;
+}
+
+.member-cancel-btn {
+    background: #fff1f2;
+    color: #be123c;
+}
+
+.member-disabled-btn {
+    background: #f1f5f9;
+    color: #64748b;
+    cursor: not-allowed;
+}
+
+.member-register-btn:disabled,
+.member-cancel-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.member-activity-message {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 13px 16px;
+    border-radius: 9px;
+    margin-bottom: 17px;
+}
+
+.member-activity-message.success {
+    background: #eaf6ff;
+    color: #0865b5;
+}
+
+.member-activity-message.error {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.member-activity-empty {
+    text-align: center;
+    padding: 55px 20px;
+    color: #64748b;
+    background: white;
+    border: 1px dashed #cbd5e1;
+    border-radius: 14px;
+}
+
+.member-activity-empty svg {
+    color: #94a3b8;
+}
+
+.member-activity-empty h3 {
+    color: #334155;
+}
+
+.member-my-registrations {
+    margin-top: 30px;
+    padding: 22px;
+    background: white;
+    border: 1px solid #e5eaf2;
+    border-radius: 13px;
+}
+
+.member-my-registrations h2 {
+    font-size: 19px;
+    margin-top: 0;
+}
+
+.member-my-registrations ul {
+    list-style: none;
+    padding: 0;
+}
+
+.member-my-registrations li {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 0;
+    color: #334155;
+}
+
+.member-my-registrations li svg {
+    color: #087bd4;
+}
+
+@media (max-width: 650px) {
+    .member-activities-page {
+        padding: 16px;
+    }
+
+    .member-activities-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .member-activity-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .member-activity-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+    }
+}
+

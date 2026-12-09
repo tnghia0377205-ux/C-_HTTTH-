@@ -1,0 +1,155 @@
+﻿.myqr-page {
+    padding: 30px;
+    min-height: 100%;
+    background: #f5faff;
+}
+
+.myqr-header {
+    margin-bottom: 25px;
+}
+
+.myqr-header h1 {
+    color: #17466a;
+    font-size: 27px;
+    margin: 0 0 8px;
+}
+
+.myqr-header p {
+    color: #71869a;
+    margin: 0;
+}
+
+.myqr-card {
+    max-width: 520px;
+    margin: 25px auto;
+    padding: 30px;
+    background: #ffffff;
+    border-radius: 18px;
+    box-shadow: 0 8px 30px rgba(8, 123, 212, 0.08);
+    text-align: center;
+}
+
+.myqr-card-heading {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    text-align: left;
+    padding-bottom: 22px;
+    border-bottom: 1px solid #dcecf8;
+}
+
+.myqr-avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: #eaf6ff;
+    color: #087bd4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.myqr-card-heading h2 {
+    font-size: 18px;
+    color: #17466a;
+    margin: 0 0 5px;
+}
+
+.myqr-card-heading p {
+    color: #71869a;
+    font-size: 13px;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.myqr-image-wrapper {
+    margin: 25px auto 15px;
+    padding: 12px;
+    width: fit-content;
+    border: 1px solid #dcecf8;
+    border-radius: 14px;
+    background: #ffffff;
+}
+
+.myqr-image {
+    display: block;
+    width: 260px;
+    max-width: 100%;
+    height: auto;
+}
+
+.myqr-code {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 15px 0 22px;
+}
+
+.myqr-code span {
+    color: #8497a8;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.myqr-code strong {
+    color: #17466a;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.myqr-download {
+    width: 100%;
+    border: none;
+    border-radius: 10px;
+    padding: 14px;
+    background: linear-gradient(90deg, #087bd4, #1598e5);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.myqr-download:hover {
+    background: #0865b5;
+}
+
+.myqr-download:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.myqr-note {
+    margin: 18px 0 0;
+    color: #8497a8;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.myqr-message,
+.myqr-error {
+    padding: 25px;
+    text-align: center;
+    color: #52647b;
+}
+
+.myqr-error {
+    color: #c0392b;
+}
+
+@media (max-width: 600px) {
+    .myqr-page {
+        padding: 18px;
+    }
+
+    .myqr-card {
+        padding: 20px;
+    }
+
+    .myqr-image {
+        width: 220px;
+    }
+}

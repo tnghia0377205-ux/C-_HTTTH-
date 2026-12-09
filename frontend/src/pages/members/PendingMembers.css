@@ -1,0 +1,159 @@
+﻿.pending-page {
+    padding: 28px;
+}
+
+.pending-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.pending-heading h1 {
+    margin: 0 0 8px;
+    color: #183b65;
+}
+
+.pending-heading p {
+    margin: 0;
+    color: #718096;
+}
+
+.pending-refresh {
+    border: 0;
+    border-radius: 8px;
+    padding: 11px 18px;
+    background: #e8f1ff;
+    color: #245da8;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.pending-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: white;
+    border: 1px solid #e5eaf1;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    color: #475569;
+}
+
+.pending-summary strong {
+    font-size: 28px;
+    color: #d97706;
+}
+
+.pending-table-wrap {
+    overflow-x: auto;
+    background: white;
+    border: 1px solid #e5eaf1;
+    border-radius: 12px;
+}
+
+.pending-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 760px;
+}
+
+.pending-table th,
+.pending-table td {
+    padding: 15px;
+    text-align: left;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.pending-table th {
+    background: #f7f9fc;
+    color: #475569;
+    font-size: 13px;
+}
+
+.pending-table td {
+    color: #334155;
+}
+
+.pending-status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: #fff4d6;
+    color: #a16207;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.pending-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.approve-button,
+.reject-button {
+    border: 0;
+    border-radius: 7px;
+    padding: 9px 13px;
+    color: white;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.approve-button {
+    background: #087bd4;
+}
+
+.reject-button {
+    background: #dc2626;
+}
+
+.approve-button:disabled,
+.reject-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.pending-empty {
+    padding: 45px 20px;
+    text-align: center;
+    background: white;
+    border: 1px solid #e5eaf1;
+    border-radius: 12px;
+    color: #64748b;
+}
+
+.pending-empty h3 {
+    color: #334155;
+}
+
+.pending-success,
+.pending-error {
+    padding: 13px 16px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+}
+
+.pending-success {
+    background: #eaf6ff;
+    color: #0865b5;
+}
+
+.pending-error {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+@media (max-width: 700px) {
+    .pending-page {
+        padding: 16px;
+    }
+
+    .pending-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
