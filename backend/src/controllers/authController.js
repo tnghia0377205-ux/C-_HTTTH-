@@ -2,7 +2,7 @@ import bcrypt from 'bcryptjs';
 import crypto from 'node:crypto';
 import User from '../models/User.js';
 import { generateToken } from '../utils/generateToken.js';
-import { validateRegisterInput } from '../validators/authValidator.js';
+import { validateRegisterInput, isValidEmail } from '../validators/authValidator.js';
 import { recordAudit, notifyUsers } from '../services/auditService.js';
 import { sendPasswordResetOtpEmail } from '../services/emailService.js';
 
@@ -218,15 +218,15 @@ export const changePassword = async (req, res) => {
 export const forgotPassword = async (req, res) => {
     try {
         const email = String(req.body?.email || '').toLowerCase().trim();
-        if (!email) {
-            return res.status(400).json({ success: false, message: 'Vui lòng nhập địa chỉ email.' });
+        if (!email || !isValidEmail(email)) {
+            return res.status(400).json({ success: false, message: 'Email không tồn tại.' });
         }
 
         const user = await User.findOne({ email });
         if (!user) {
             return res.status(404).json({
                 success: false,
-                message: 'Email không tồn tại, email này chưa đăng ký tài khoản.'
+                message: 'Email này chưa đăng ký tài khoản.'
             });
         }
 

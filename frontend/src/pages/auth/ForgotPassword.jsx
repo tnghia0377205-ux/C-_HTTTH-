@@ -23,7 +23,7 @@ export default function ForgotPassword() {
             setMessage(res.message || 'Mã OTP được gửi thành công.');
             setStep(2);
         } catch (err) {
-            setError(err.response?.data?.message || 'Email không tồn tại, email này chưa đăng ký tài khoản.');
+            setError(err.response?.data?.message || 'Email này chưa đăng ký tài khoản.');
         } finally {
             setLoading(false);
         }
