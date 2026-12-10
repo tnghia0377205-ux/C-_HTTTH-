@@ -246,7 +246,7 @@ export default function ActivityDetail() {
                                             <td>
                                                 {r.attended ? (
                                                     <span style={{ color: '#059669', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                                                        <CheckCircle2 size={15} /> Đã điểm danh ({r.checkMethod})
+                                                        <CheckCircle2 size={15} /> Đã điểm danh ({r.checkMethod === 'manual' ? 'Thủ công' : r.checkMethod === 'event_qr' ? 'Tự check-in QR' : 'Quét QR'})
                                                     </span>
                                                 ) : (
                                                     <span style={{ color: '#d97706' }}>Chưa điểm danh</span>

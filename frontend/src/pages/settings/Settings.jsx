@@ -4,6 +4,46 @@ import { useAuth } from '../../contexts/AuthContext.jsx';
 import { changePasswordAPI } from '../../services/authService.js';
 import { getAuditLogsAPI } from '../../services/dashboardService.js';
 
+const ACTION_LABELS = {
+    LOGIN_SUCCESS: { label: 'Đăng nhập hệ thống', bg: '#eff6ff', color: '#0f62c9' },
+    LOGIN_FAILED: { label: 'Đăng nhập thất bại', bg: '#fef2f2', color: '#dc2626' },
+    REGISTER_MEMBER: { label: 'Đăng ký thành viên', bg: '#eff6ff', color: '#0f62c9' },
+    UPDATE_PROFILE: { label: 'Cập nhật hồ sơ cá nhân', bg: '#f1f5f9', color: '#334155' },
+    CHANGE_PASSWORD: { label: 'Đổi mật khẩu', bg: '#fef3c7', color: '#b45309' },
+    REQUEST_PASSWORD_RESET: { label: 'Yêu cầu khôi phục mật khẩu', bg: '#fef3c7', color: '#b45309' },
+    RESET_PASSWORD_OTP: { label: 'Đặt lại mật khẩu qua OTP', bg: '#fef3c7', color: '#b45309' },
+    CREATE_MEMBER: { label: 'Thêm thành viên mới', bg: '#ecfdf5', color: '#047857' },
+    UPDATE_MEMBER: { label: 'Cập nhật thành viên', bg: '#eff6ff', color: '#0f62c9' },
+    DELETE_MEMBER: { label: 'Xóa thành viên', bg: '#fef2f2', color: '#dc2626' },
+    APPROVE_MEMBER: { label: 'Phê duyệt thành viên', bg: '#ecfdf5', color: '#047857' },
+    REJECT_MEMBER: { label: 'Từ chối thành viên', bg: '#fef2f2', color: '#dc2626' },
+    LOCK_MEMBER: { label: 'Khóa tài khoản', bg: '#fef2f2', color: '#dc2626' },
+    UNLOCK_MEMBER: { label: 'Mở khóa tài khoản', bg: '#ecfdf5', color: '#047857' },
+    CREATE_DEPARTMENT: { label: 'Tạo Ban chuyên môn', bg: '#ecfdf5', color: '#047857' },
+    UPDATE_DEPARTMENT: { label: 'Cập nhật Ban chuyên môn', bg: '#eff6ff', color: '#0f62c9' },
+    DELETE_DEPARTMENT: { label: 'Xóa Ban chuyên môn', bg: '#fef2f2', color: '#dc2626' },
+    ASSIGN_DEPARTMENT_MEMBER: { label: 'Điều phối thành viên vào Ban', bg: '#eff6ff', color: '#0d7a82' },
+    CREATE_ACTIVITY: { label: 'Tạo hoạt động mới', bg: '#ecfdf5', color: '#047857' },
+    UPDATE_ACTIVITY: { label: 'Cập nhật hoạt động', bg: '#eff6ff', color: '#0f62c9' },
+    DELETE_ACTIVITY: { label: 'Xóa hoạt động', bg: '#fef2f2', color: '#dc2626' },
+    ATTENDANCE_QR_SCAN: { label: 'Điểm danh quét QR', bg: '#ecfdf5', color: '#047857' },
+    ATTENDANCE_MANUAL: { label: 'Điểm danh thủ công', bg: '#eff6ff', color: '#0f62c9' },
+    ATTENDANCE_EVENT_QR: { label: 'Tự check-in bằng QR sự kiện', bg: '#ecfdf5', color: '#0d7a82' },
+    DELETE_ATTENDANCE: { label: 'Hủy lượt điểm danh', bg: '#fef2f2', color: '#dc2626' },
+    ISSUE_CERTIFICATE: { label: 'Cấp chứng nhận', bg: '#ecfdf5', color: '#047857' },
+    CREATE_POST: { label: 'Đăng bài viết mới', bg: '#ecfdf5', color: '#047857' },
+    UPDATE_POST: { label: 'Cập nhật bài viết', bg: '#eff6ff', color: '#0f62c9' },
+    DELETE_POST: { label: 'Xóa bài viết', bg: '#fef2f2', color: '#dc2626' },
+    SUBMIT_RECRUITMENT: { label: 'Nộp đơn tuyển thành viên', bg: '#eff6ff', color: '#0f62c9' },
+    REVIEW_RECRUITMENT: { label: 'Xét duyệt hồ sơ ứng tuyển', bg: '#eff6ff', color: '#0d7a82' }
+};
+
+const getActionMeta = (action) => ACTION_LABELS[action] || {
+    label: action || 'Thao tác hệ thống',
+    bg: '#f1f5f9',
+    color: '#334155'
+};
+
 export default function Settings() {
     const { user, updateProfile, isAdmin } = useAuth();
 
@@ -157,7 +197,7 @@ export default function Settings() {
                 <section className="panel">
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
                         <h3 style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                            <ShieldCheck size={18} color="#087bd4" /> Nhật ký hoạt động hệ thống (Audit Logs)
+                            <ShieldCheck size={18} color="#0f62c9" /> Nhật ký hoạt động hệ thống
                         </h3>
                         <button onClick={loadAudit} style={{ padding: '6px 12px', borderRadius: 8, border: '1px solid #cbd5e1', background: '#fff', display: 'inline-flex', alignItems: 'center', gap: 5, cursor: 'pointer' }}>
                             <RefreshCw size={14} /> Làm mới
@@ -177,14 +217,32 @@ export default function Settings() {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {logs.map((l) => (
-                                        <tr key={l._id}>
-                                            <td style={{ whiteSpace: 'nowrap', fontSize: 12 }}>{new Date(l.createdAt).toLocaleString('vi-VN')}</td>
-                                            <td><strong>{l.actorName}</strong></td>
-                                            <td><code>{l.action}</code></td>
-                                            <td style={{ fontSize: 13 }}>{l.details}</td>
-                                        </tr>
-                                    ))}
+                                    {logs.map((l) => {
+                                        const actionMeta = getActionMeta(l.action);
+                                        return (
+                                            <tr key={l._id}>
+                                                <td style={{ whiteSpace: 'nowrap', fontSize: 12.5, color: '#64748b' }}>
+                                                    {new Date(l.createdAt).toLocaleString('vi-VN')}
+                                                </td>
+                                                <td><strong>{l.actorName}</strong></td>
+                                                <td>
+                                                    <span style={{
+                                                        display: 'inline-block',
+                                                        padding: '4px 10px',
+                                                        borderRadius: 99,
+                                                        fontSize: 12,
+                                                        fontWeight: 600,
+                                                        background: actionMeta.bg,
+                                                        color: actionMeta.color,
+                                                        whiteSpace: 'nowrap'
+                                                    }}>
+                                                        {actionMeta.label}
+                                                    </span>
+                                                </td>
+                                                <td style={{ fontSize: 13 }}>{l.details}</td>
+                                            </tr>
+                                        );
+                                    })}
                                 </tbody>
                             </table>
                         </div>

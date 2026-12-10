@@ -173,7 +173,7 @@ export const selfCheckInByEventCode = async (req, res) => {
 
         return res.status(201).json({
             success: true,
-            message: `Check-in sự kiện thành công! Tổng điểm hiện tại: ${newPoints}.`,
+            message: `Check-in sự kiện thành công. Tổng điểm hiện tại: ${newPoints}.`,
             attendance
         });
     } catch (error) {

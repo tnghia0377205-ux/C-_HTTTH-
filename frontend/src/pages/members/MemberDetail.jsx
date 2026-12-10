@@ -193,7 +193,7 @@ export default function MemberDetail() {
                                 >
                                     <strong>{a.activity?.title || 'Hoạt động đã xóa'}</strong>
                                     <div style={{ color: '#64748b', marginTop: 2 }}>
-                                        {new Date(a.checkedAt).toLocaleString('vi-VN')} · +{a.activity?.points ?? 5}đ ({a.method || 'qr_scan'})
+                                        {new Date(a.checkedAt).toLocaleString('vi-VN')} · +{a.activity?.points ?? 5} điểm ({a.method === 'manual' ? 'Thủ công' : a.method === 'event_qr' ? 'Tự check-in QR' : 'Quét QR'})
                                     </div>
                                 </div>
                             ))}
