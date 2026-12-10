@@ -508,31 +508,68 @@ export default function MemberList() {
                         </div>
 
                         <div className="mm-pagination">
-                            <span>
-                                Hiển thị {startIndex + 1}–{Math.min(startIndex + PAGE_SIZE, members.length)}
-                                {' '}trên tổng số {members.length} thành viên
+                            <span className="mm-pagination-summary">
+                                Hiển thị{' '}
+                                <strong>
+                                    {startIndex + 1}–{Math.min(startIndex + PAGE_SIZE, members.length)}
+                                </strong>{' '}
+                                trên tổng số <strong>{members.length}</strong> thành viên
                             </span>
 
                             <div className="mm-page-controls">
                                 <button
                                     type="button"
+                                    className="mm-page-btn"
                                     disabled={safePage <= 1}
-                                    onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                                     title="Trang trước"
+                                    aria-label="Trang trước"
                                 >
-                                    <ChevronLeft size={18} />
+                                    <ChevronLeft size={16} />
                                 </button>
 
-                                <span>Trang {safePage} / {totalPages}</span>
+                                {Array.from({ length: totalPages }, (_, idx) => idx + 1)
+                                    .filter((pageNum) =>
+                                        pageNum === 1 ||
+                                        pageNum === totalPages ||
+                                        Math.abs(pageNum - safePage) <= 1
+                                    )
+                                    .reduce((acc, pageNum, idx, arr) => {
+                                        if (idx > 0 && pageNum - arr[idx - 1] > 1) {
+                                            acc.push(`ellipsis-${pageNum}`);
+                                        }
+                                        acc.push(pageNum);
+                                        return acc;
+                                    }, [])
+                                    .map((item) =>
+                                        typeof item === 'string' ? (
+                                            <span key={item} className="mm-page-ellipsis">...</span>
+                                        ) : (
+                                            <button
+                                                key={item}
+                                                type="button"
+                                                className={`mm-page-num ${item === safePage ? 'active' : ''}`}
+                                                onClick={() => setCurrentPage(item)}
+                                            >
+                                                {item}
+                                            </button>
+                                        )
+                                    )}
 
                                 <button
                                     type="button"
+                                    className="mm-page-btn"
                                     disabled={safePage >= totalPages}
-                                    onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                                    onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                                     title="Trang sau"
+                                    aria-label="Trang sau"
                                 >
-                                    <ChevronRight size={18} />
+                                    <ChevronRight size={16} />
                                 </button>
+
+                                <span className="mm-page-indicator">
+                                    Trang {safePage} / {totalPages}
+                                </span>
                             </div>
                         </div>
                     </>

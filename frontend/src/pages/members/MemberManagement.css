@@ -419,6 +419,90 @@
     font-size: 11px;
 }
 
+.mm-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 16px 24px;
+    border-top: 1px solid #edf0f4;
+    background: #fbfcfe;
+}
+
+.mm-pagination-summary {
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.mm-pagination-summary strong {
+    color: #1a3558;
+    font-weight: 700;
+}
+
+.mm-page-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.mm-page-btn,
+.mm-page-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 8px;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.16s ease;
+}
+
+.mm-page-btn:hover:not(:disabled),
+.mm-page-num:hover:not(.active) {
+    border-color: #cbd5e1;
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+.mm-page-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+    background: #f8fafc;
+}
+
+.mm-page-num.active {
+    border-color: #087bd4;
+    background: #087bd4;
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(8, 123, 212, 0.22);
+}
+
+.mm-page-ellipsis {
+    padding: 0 4px;
+    color: #94a3b8;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.mm-page-indicator {
+    margin-left: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: #eef4fa;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
 .mm-empty {
     display: flex;
     flex-direction: column;
@@ -516,6 +600,18 @@
 
     .mm-content-heading h2 {
         font-size: 15px;
+    }
+
+    .mm-pagination {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 14px 15px;
+    }
+
+    .mm-page-controls {
+        width: 100%;
+        justify-content: flex-start;
+        flex-wrap: wrap;
     }
 }
 
