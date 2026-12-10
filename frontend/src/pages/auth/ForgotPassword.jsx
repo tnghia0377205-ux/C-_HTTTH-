@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Heart, KeyRound, Mail, Lock, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, HeartHandshake, KeyRound, Mail, Lock, CheckCircle2 } from 'lucide-react';
 import { forgotPasswordAPI, resetPasswordAPI } from '../../services/authService.js';
 import './Register.css';
 
@@ -56,26 +56,27 @@ export default function ForgotPassword() {
     return (
         <div className="register-page">
             <div className="register-card" style={{ maxWidth: 460 }}>
-                <div className="register-header">
-                    <div className="register-logo"><Heart size={24} fill="currentColor" /></div>
-                    <div>
-                        <h2>Khôi phục mật khẩu</h2>
-                        <p>CLB Dấu Chân Tình Nguyện</p>
+                <div className="register-heading">
+                    <div className="register-logo">
+                        <HeartHandshake size={24} strokeWidth={1.85} />
                     </div>
+                    <h1>Khôi phục mật khẩu</h1>
+                    <p>CLB Dấu Chân Tình Nguyện</p>
                 </div>
 
-                {error && <div className="register-error">{error}</div>}
-                {message && <div className="register-success">{message}</div>}
+                {error && <div className="register-message register-error">{error}</div>}
+                {message && <div className="register-message register-success">{message}</div>}
 
                 {step === 1 && (
-                    <form onSubmit={handleSendOtp} className="register-form">
-                        <div className="register-group">
-                            <label>Email đã đăng ký</label>
+                    <form onSubmit={handleSendOtp}>
+                        <div className="register-field">
+                            <label htmlFor="forgot-email">Email đã đăng ký</label>
                             <div className="register-input">
                                 <Mail size={18} />
                                 <input
+                                    id="forgot-email"
                                     type="email"
-                                    placeholder="nhapemail@example.com"
+                                    placeholder="Nhập email đã đăng ký"
                                     value={email}
                                     onChange={(e) => setEmail(e.target.value)}
                                     required
@@ -89,12 +90,13 @@ export default function ForgotPassword() {
                 )}
 
                 {step === 2 && (
-                    <form onSubmit={handleReset} className="register-form">
-                        <div className="register-group">
-                            <label>Mã OTP 6 chữ số</label>
+                    <form onSubmit={handleReset}>
+                        <div className="register-field">
+                            <label htmlFor="forgot-otp">Mã OTP 6 chữ số</label>
                             <div className="register-input">
                                 <KeyRound size={18} />
                                 <input
+                                    id="forgot-otp"
                                     type="text"
                                     placeholder="Nhập mã OTP từ email"
                                     value={otp}
@@ -103,11 +105,12 @@ export default function ForgotPassword() {
                                 />
                             </div>
                         </div>
-                        <div className="register-group">
-                            <label>Mật khẩu mới (tối thiểu 6 ký tự)</label>
+                        <div className="register-field">
+                            <label htmlFor="forgot-new-password">Mật khẩu mới (tối thiểu 6 ký tự)</label>
                             <div className="register-input">
                                 <Lock size={18} />
                                 <input
+                                    id="forgot-new-password"
                                     type="password"
                                     placeholder="Nhập mật khẩu mới"
                                     value={newPassword}
@@ -123,17 +126,18 @@ export default function ForgotPassword() {
                 )}
 
                 {step === 3 && (
-                    <div style={{ textAlign: 'center', padding: '16px 0' }}>
-                        <CheckCircle2 size={44} color="#087f8c" style={{ margin: '0 auto 10px' }} />
-                        <p style={{ marginBottom: 16 }}>Bạn có thể đăng nhập bằng mật khẩu mới ngay bây giờ.</p>
+                    <div style={{ textAlign: 'center', padding: '12px 0' }}>
+                        <CheckCircle2 size={44} color="#0d7a82" style={{ margin: '0 auto 10px' }} />
+                        <p style={{ color: '#475569', marginBottom: 12 }}>
+                            Bạn có thể đăng nhập bằng mật khẩu mới ngay bây giờ.
+                        </p>
                     </div>
                 )}
 
-                <div className="register-footer">
-                    <Link to="/login" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                        <ArrowLeft size={16} /> Quay lại trang đăng nhập
-                    </Link>
-                </div>
+                <Link to="/login" className="register-back">
+                    <ArrowLeft size={16} />
+                    Quay lại trang đăng nhập
+                </Link>
             </div>
         </div>
     );

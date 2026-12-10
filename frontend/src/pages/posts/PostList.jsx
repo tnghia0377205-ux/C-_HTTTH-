@@ -1,4 +1,5 @@
 ﻿import React, { useEffect, useRef, useState } from 'react';
+import { Heart, Newspaper } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext.jsx';
 import {
     getPostsAPI,
@@ -44,6 +45,9 @@ function PostList() {
 
     useEffect(() => {
         loadPosts();
+        const onSync = () => loadPosts();
+        window.addEventListener('clb:sync', onSync);
+        return () => window.removeEventListener('clb:sync', onSync);
     }, []);
 
     useEffect(() => {
@@ -154,10 +158,10 @@ function PostList() {
 
             if (editingPost) {
                 await updatePostAPI(editingPost._id, formData);
-                alert('Cập nhật bài viết thành công!');
+                alert('Cập nhật bài viết thành công.');
             } else {
                 await createPostAPI(formData);
-                alert('Đăng bài viết thành công!');
+                alert('Đăng bài viết thành công.');
             }
 
             resetForm();
@@ -178,7 +182,7 @@ function PostList() {
 
         try {
             await deletePostAPI(post._id);
-            alert('Đã xóa bài viết thành công!');
+            alert('Đã xóa bài viết thành công.');
             await loadPosts();
         } catch (err) {
             alert(err.response?.data?.message || 'Không thể xóa bài viết.');
@@ -316,7 +320,9 @@ function PostList() {
                 <div className="posts-message posts-error">{error}</div>
             ) : filteredPosts.length === 0 ? (
                 <div className="posts-empty">
-                    <div className="posts-empty-icon">▤</div>
+                    <div className="posts-empty-icon">
+                        <Newspaper size={34} strokeWidth={1.6} />
+                    </div>
                     <h3>Chưa có bài viết nào</h3>
                     <p>
                         {search
@@ -389,14 +395,22 @@ function PostList() {
                                         style={{
                                             padding: '6px 12px',
                                             borderRadius: 99,
-                                            border: '1px solid #cbd5e1',
+                                            border: '1px solid rgba(15, 23, 42, 0.12)',
                                             background: (post.likes || []).includes(user?.id || user?._id) ? '#fee2e2' : '#f8fafc',
                                             color: (post.likes || []).includes(user?.id || user?._id) ? '#dc2626' : '#334155',
                                             fontWeight: 600,
-                                            cursor: 'pointer'
+                                            cursor: 'pointer',
+                                            display: 'inline-flex',
+                                            alignItems: 'center',
+                                            gap: 6
                                         }}
                                     >
-                                        ♥ Yêu thích ({post.likes?.length || 0})
+                                        <Heart
+                                            size={14}
+                                            strokeWidth={1.85}
+                                            fill={(post.likes || []).includes(user?.id || user?._id) ? 'currentColor' : 'none'}
+                                        />
+                                        Yêu thích ({post.likes?.length || 0})
                                     </button>
                                     <span style={{ fontSize: 13, color: '#64748b' }}>
                                         {(post.comments || []).length} bình luận

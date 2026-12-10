@@ -64,7 +64,7 @@ const CertificateList = () => {
             setIssuingId(memberId);
             setMessage('');
             await issueCertificateAPI(memberId);
-            setMessage('Cấp chứng nhận thành công!');
+            setMessage('Cấp chứng nhận thành công.');
             await loadData();
         } catch (err) {
             setError(
@@ -84,20 +84,21 @@ const CertificateList = () => {
 
     const cardStyle = {
         background: '#fff',
-        border: '1px solid #e5e7eb',
-        borderRadius: '12px',
-        padding: '20px'
+        border: '1px solid rgba(15, 23, 42, 0.08)',
+        borderRadius: '14px',
+        padding: '20px',
+        boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04)'
     };
 
     const statNumberStyle = {
         fontSize: '28px',
         fontWeight: '700',
         marginTop: '8px',
-        color: '#1e293b'
+        color: '#0f172a'
     };
 
     if (loading) {
-        return <div className="certificate-page">Dang tai du lieu chứng nhận...</div>;
+        return <div className="certificate-page">Đang tải dữ liệu chứng nhận...</div>;
     }
 
     if (error && !data) {
@@ -105,7 +106,7 @@ const CertificateList = () => {
             <div className="certificate-page">
                 <h2>Chứng nhận</h2>
                 <p style={{ color: '#dc2626' }}>{error}</p>
-                <button onClick={loadData}>Thu lai</button>
+                <button onClick={loadData}>Thử lại</button>
             </div>
         );
     }
@@ -324,7 +325,7 @@ const CertificateList = () => {
                                         <td style={tdStyle}>
                                             {certificate ? (
                                                 <span style={{ color: '#64748b' }}>
-                                                    Da hoan tat
+                                                    Đã hoàn tất
                                                 </span>
                                             ) : (
                                                 <button
@@ -332,16 +333,18 @@ const CertificateList = () => {
                                                     onClick={() => handleIssue(member._id)}
                                                     style={{
                                                         border: 'none',
-                                                        borderRadius: '7px',
-                                                        padding: '9px 12px',
-                                                        background: eligible ? '#2563eb' : '#cbd5e1',
+                                                        borderRadius: '8px',
+                                                        padding: '8px 12px',
+                                                        background: eligible ? '#0f62c9' : '#cbd5e1',
                                                         color: '#fff',
+                                                        fontWeight: 600,
+                                                        fontSize: '13px',
                                                         cursor: eligible ? 'pointer' : 'not-allowed'
                                                     }}
                                                 >
                                                     {issuingId === member._id
-                                                        ? 'Dang cap...'
-                                                        : 'Cap chứng nhận'}
+                                                        ? 'Đang cấp...'
+                                                        : 'Cấp chứng nhận'}
                                                 </button>
                                             )}
                                         </td>
@@ -351,8 +354,8 @@ const CertificateList = () => {
 
                             {members.length === 0 && (
                                 <tr>
-                                    <td colSpan="6" style={{ ...tdStyle, textAlign: 'center' }}>
-                                        Chua co thành viên nao de thong ke.
+                                    <td colSpan="7" style={{ ...tdStyle, textAlign: 'center', color: '#64748b' }}>
+                                        Chưa có thành viên nào để thống kê.
                                     </td>
                                 </tr>
                             )}
@@ -363,7 +366,7 @@ const CertificateList = () => {
         );
     }
 
-    // Giao dien danh cho thành viên
+    // Giao diện dành cho thành viên
     const stats = data?.stats || data || {};
     const certificate = data?.certificate;
     const eligible = stats.eligible ??
@@ -372,9 +375,9 @@ const CertificateList = () => {
 
     return (
         <div className="certificate-page">
-            <h2 style={{ color: '#1e293b' }}>Chứng nhận cua toi</h2>
+            <h2 style={{ color: '#0f172a' }}>Chứng nhận của tôi</h2>
             <p style={{ color: '#64748b' }}>
-                Theo doi ket qua tham gia cac hoạt động cua CLB.
+                Theo dõi kết quả tham gia các hoạt động của CLB.
             </p>
 
             <div style={{
@@ -382,10 +385,10 @@ const CertificateList = () => {
                 marginTop: '20px',
                 maxWidth: '650px'
             }}>
-                <h3>Ket qua tham gia</h3>
+                <h3>Kết quả tham gia</h3>
 
                 <div style={{ margin: '20px 0' }}>
-                    <div style={{ color: '#64748b' }}>So buoi da tham gia</div>
+                    <div style={{ color: '#64748b' }}>Số buổi đã tham gia</div>
                     <div style={statNumberStyle}>
                         {stats.attendedActivities ?? 0}/{stats.totalActivities ?? 0}
                     </div>
@@ -400,14 +403,14 @@ const CertificateList = () => {
 
                 <div style={{
                     padding: '14px',
-                    borderRadius: '8px',
-                    background: eligible ? '#f0fdf4' : '#fff7ed',
+                    borderRadius: '10px',
+                    background: eligible ? '#ecfdf5' : '#fff7ed',
                     color: eligible ? '#15803d' : '#c2410c',
                     fontWeight: '600'
                 }}>
                     {eligible
-                        ? 'Ban da du dieu kien nhan chứng nhận.'
-                        : 'Ban chua du dieu kien. Can tham gia it nhat 50% so hoạt động da hoan thanh.'}
+                        ? 'Bạn đã đủ điều kiện nhận chứng nhận.'
+                        : 'Bạn chưa đủ điều kiện. Cần tham gia ít nhất 50% số hoạt động đã hoàn thành.'}
                 </div>
             </div>
 
@@ -416,13 +419,13 @@ const CertificateList = () => {
                 marginTop: '20px',
                 maxWidth: '650px'
             }}>
-                <h3>Thong tin chứng nhận</h3>
+                <h3>Thông tin chứng nhận</h3>
 
                 {certificate ? (
                     <>
                         <p>
                             <strong>Mã chứng nhận:</strong>{' '}
-                            {certificate.certificateCode}
+                            <code>{certificate.certificateCode}</code>
                         </p>
                         <p>
                             <strong>Ngày cấp:</strong>{' '}
@@ -432,9 +435,9 @@ const CertificateList = () => {
                             Chứng nhận đã được cấp hợp lệ.
                         </p>
 
-                        <div style={{ border: '2px dashed #087f8c', borderRadius: 12, padding: 18, background: '#f8fafc', textAlign: 'center', marginBottom: 12 }}>
-                            <div style={{ fontSize: 12, color: '#087f8c', fontWeight: 700, letterSpacing: 1 }}>CLB DẤU CHÂN TÌNH NGUYỆN</div>
-                            <h3 style={{ margin: '6px 0', color: '#0f172a' }}>GIẤY CHỨNG NHẬN THAM GIA HOẠT ĐỘNG</h3>
+                        <div style={{ border: '2px dashed #0d7a82', borderRadius: 12, padding: 20, background: '#f8fafc', textAlign: 'center', marginBottom: 14 }}>
+                            <div style={{ fontSize: 12, color: '#0d7a82', fontWeight: 700 }}>CLB Dấu Chân Tình Nguyện</div>
+                            <h3 style={{ margin: '6px 0', color: '#0f172a' }}>Giấy Chứng Nhận Tham Gia Hoạt Động</h3>
                             <p style={{ margin: '6px 0', fontSize: 15 }}>Chứng nhận tình nguyện viên: <strong>{data?.member?.fullName}</strong></p>
                             <p style={{ fontSize: 13, color: '#475569' }}>
                                 Đã tích cực tham gia <strong>{certificate.attendedActivities}/{certificate.totalActivities}</strong> hoạt động ({certificate.participationRate}%)
@@ -442,13 +445,15 @@ const CertificateList = () => {
                             {certificate.verifyQrImage && (
                                 <img src={certificate.verifyQrImage} alt="QR xác thực chứng nhận" style={{ width: 110, height: 110, margin: '10px auto' }} />
                             )}
-                            <div style={{ fontSize: 11.5, color: '#64748b' }}>Mã xác thực: {certificate.certificateCode}</div>
+                            <div style={{ fontSize: 12, color: '#64748b' }}>
+                                Mã xác thực: <code>{certificate.certificateCode}</code>
+                            </div>
                         </div>
 
                         <button
                             type="button"
                             onClick={() => window.print()}
-                            style={{ padding: '9px 16px', borderRadius: 8, border: 'none', background: '#087bd4', color: '#fff', fontWeight: 700, cursor: 'pointer' }}
+                            style={{ padding: '9px 16px', borderRadius: 8, border: 'none', background: '#0f62c9', color: '#fff', fontWeight: 700, cursor: 'pointer' }}
                         >
                             In Giấy chứng nhận (PDF)
                         </button>
@@ -456,8 +461,8 @@ const CertificateList = () => {
                 ) : (
                     <p style={{ color: '#64748b' }}>
                         {eligible
-                            ? 'Ban da du dieu kien. Vui lòng cho Ban Chu nhiem cap chứng nhận.'
-                            : 'Hien tai ban chua duoc cap chứng nhận.'}
+                            ? 'Bạn đã đủ điều kiện. Vui lòng chờ Ban Chủ nhiệm cấp chứng nhận.'
+                            : 'Hiện tại bạn chưa được cấp chứng nhận.'}
                     </p>
                 )}
             </div>

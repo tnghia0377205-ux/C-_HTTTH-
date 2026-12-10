@@ -103,10 +103,10 @@ export default function MemberForm() {
             setLoading(true);
             if (isEdit) {
                 await updateMemberAPI(id, payload);
-                alert('Cập nhật thành viên thành công!');
+                alert('Cập nhật thành viên thành công.');
             } else {
                 await createMemberAPI(payload);
-                alert('Thêm thành viên thành công!');
+                alert('Thêm thành viên thành công.');
             }
             navigate('/members');
         } catch (err) {

@@ -51,6 +51,9 @@ export default function DepartmentList() {
 
     useEffect(() => {
         loadAll();
+        const onSync = () => loadAll();
+        window.addEventListener('clb:sync', onSync);
+        return () => window.removeEventListener('clb:sync', onSync);
     }, []);
 
     const openDetail = async (id) => {

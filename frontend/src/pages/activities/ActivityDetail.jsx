@@ -42,6 +42,9 @@ export default function ActivityDetail() {
 
     useEffect(() => {
         loadDetail();
+        const onSync = () => loadDetail();
+        window.addEventListener('clb:sync', onSync);
+        return () => window.removeEventListener('clb:sync', onSync);
     }, [id, isOrganizer]);
 
     const handleRegisterToggle = async () => {
@@ -92,13 +95,22 @@ export default function ActivityDetail() {
 
     return (
         <div className="dashboard-content" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-            <div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
                 <button
                     onClick={() => navigate('/activities')}
-                    style={{ padding: '8px 14px', borderRadius: 8, border: '1px solid #cbd5e1', background: '#fff', display: 'inline-flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}
+                    style={{ padding: '8px 14px', borderRadius: 8, border: '1px solid rgba(15, 23, 42, 0.12)', background: '#fff', display: 'inline-flex', alignItems: 'center', gap: 6, cursor: 'pointer', fontWeight: 600 }}
                 >
                     <ArrowLeft size={16} /> Quay lại danh sách
                 </button>
+                {isOrganizer && (
+                    <button
+                        type="button"
+                        onClick={() => navigate(`/attendance?activityId=${id}`)}
+                        style={{ padding: '8px 14px', borderRadius: 8, border: 'none', background: '#0f62c9', color: '#fff', display: 'inline-flex', alignItems: 'center', gap: 6, cursor: 'pointer', fontWeight: 600 }}
+                    >
+                        <QrCode size={16} /> Quét QR điểm danh
+                    </button>
+                )}
             </div>
 
             {msg && <div className="pending-alert success">{msg}</div>}
@@ -114,9 +126,13 @@ export default function ActivityDetail() {
                             +{activity.points || 5} điểm CTXH
                         </span>
                         {activity.organizerDepartment && (
-                            <span style={{ padding: '3px 10px', borderRadius: 99, fontSize: 12, fontWeight: 700, background: '#f1f5f9', color: '#334155' }}>
+                            <button
+                                type="button"
+                                onClick={() => navigate('/departments')}
+                                style={{ padding: '3px 10px', borderRadius: 99, fontSize: 12, fontWeight: 700, background: '#f1f5f9', color: '#334155', border: '1px solid rgba(15, 23, 42, 0.08)', cursor: 'pointer' }}
+                            >
                                 Phụ trách: {activity.organizerDepartment.name}
-                            </span>
+                            </button>
                         )}
                     </div>
                     <h1 style={{ fontSize: 22, marginBottom: 10 }}>{activity.title}</h1>
@@ -212,7 +228,17 @@ export default function ActivityDetail() {
                                     {registrations.map((r) => (
                                         <tr key={r._id}>
                                             <td>
-                                                <strong>{r.member?.fullName}</strong>
+                                                {r.member?._id ? (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => navigate(`/members/${r.member._id}`)}
+                                                        style={{ background: 'none', border: 'none', padding: 0, color: '#0f62c9', fontWeight: 700, cursor: 'pointer', textAlign: 'left' }}
+                                                    >
+                                                        {r.member?.fullName}
+                                                    </button>
+                                                ) : (
+                                                    <strong>{r.member?.fullName}</strong>
+                                                )}
                                                 <div style={{ fontSize: 12, color: '#64748b' }}>{r.member?.email} · {r.member?.studentId || '--'}</div>
                                             </td>
                                             <td>{r.member?.department?.name || 'Chưa phân Ban'}</td>

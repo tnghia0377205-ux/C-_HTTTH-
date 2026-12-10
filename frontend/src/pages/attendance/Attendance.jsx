@@ -221,7 +221,7 @@ export default function Attendance() {
         if (!attendances.length) {
             setMessage({
                 type: 'error',
-                text: 'Chua co du lieu điểm danh de xuat.'
+                text: 'Chưa có dữ liệu điểm danh để xuất.'
             });
             return;
         }

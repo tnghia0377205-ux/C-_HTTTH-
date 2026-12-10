@@ -327,7 +327,7 @@ export const approveMember = async (req, res) => {
 
         await notifyUsers([member._id], {
             title: 'Tài khoản đã được duyệt',
-            message: 'Chào mừng bạn chính thức gia nhập CLB Dấu Chân Tình Nguyện!',
+            message: 'Chào mừng bạn chính thức gia nhập CLB Dấu Chân Tình Nguyện.',
             type: 'member',
             link: '/my-qr'
         });

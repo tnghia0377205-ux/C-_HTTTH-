@@ -39,6 +39,9 @@ export default function Settings() {
 
     useEffect(() => {
         loadAudit();
+        const onSync = () => loadAudit();
+        window.addEventListener('clb:sync', onSync);
+        return () => window.removeEventListener('clb:sync', onSync);
     }, [isAdmin]);
 
     const handleSaveProfile = async (e) => {

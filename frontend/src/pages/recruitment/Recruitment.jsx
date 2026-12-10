@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { UserPlus, Search, CheckCircle2, Clock, XCircle } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext.jsx';
 import { getRecruitmentsAPI, updateRecruitmentStatusAPI } from '../../services/recruitmentService.js';
@@ -11,6 +12,7 @@ const STATUS_META = {
 };
 
 export default function Recruitment() {
+    const navigate = useNavigate();
     const { isAdmin } = useAuth();
     const [applications, setApplications] = useState([]);
     const [status, setStatus] = useState('');
@@ -34,6 +36,12 @@ export default function Recruitment() {
     useEffect(() => {
         loadData();
     }, [status]);
+
+    useEffect(() => {
+        const onSync = () => loadData();
+        window.addEventListener('clb:sync', onSync);
+        return () => window.removeEventListener('clb:sync', onSync);
+    }, [status, keyword]);
 
     const handleChangeStatus = async (app, nextStatus) => {
         const label = STATUS_META[nextStatus]?.label || nextStatus;
@@ -124,7 +132,19 @@ export default function Recruitment() {
                                             <div>{app.studentId || '--'}</div>
                                             <div style={{ fontSize: 12, color: '#64748b' }}>{app.faculty || '--'}</div>
                                         </td>
-                                        <td>{app.desiredDepartment?.name || 'Chưa chọn Ban'}</td>
+                                        <td>
+                                            {app.desiredDepartment?.name ? (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => navigate('/departments')}
+                                                    style={{ background: 'none', border: 'none', padding: 0, color: '#0f62c9', fontWeight: 600, cursor: 'pointer', textAlign: 'left' }}
+                                                >
+                                                    {app.desiredDepartment.name}
+                                                </button>
+                                            ) : (
+                                                'Chưa chọn Ban'
+                                            )}
+                                        </td>
                                         <td style={{ maxWidth: 280, fontSize: 13 }}>
                                             {app.skills && <div><strong>Kỹ năng:</strong> {app.skills}</div>}
                                             <div style={{ color: '#475569' }}>{app.motivation}</div>
@@ -133,6 +153,17 @@ export default function Recruitment() {
                                             <span style={{ padding: '4px 10px', borderRadius: 99, fontSize: 12, fontWeight: 700, background: st.bg, color: st.color }}>
                                                 {st.label}
                                             </span>
+                                            {app.status === 'approved' && (
+                                                <div style={{ marginTop: 4 }}>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => navigate('/members')}
+                                                        style={{ background: 'none', border: 'none', padding: 0, fontSize: 12, color: '#0d7a82', fontWeight: 600, cursor: 'pointer' }}
+                                                    >
+                                                        Xem danh sách thành viên
+                                                    </button>
+                                                </div>
+                                            )}
                                         </td>
                                         {isAdmin && (
                                             <td className="actions-cell">

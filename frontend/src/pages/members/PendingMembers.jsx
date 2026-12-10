@@ -28,6 +28,9 @@ export default function PendingMembers() {
 
     useEffect(() => {
         loadMembers();
+        const onSync = () => loadMembers();
+        window.addEventListener('clb:sync', onSync);
+        return () => window.removeEventListener('clb:sync', onSync);
     }, []);
 
     const handleApprove = async (id) => {
@@ -37,7 +40,7 @@ export default function PendingMembers() {
         setError('');
         try {
             const res = await approveMemberAPI(id);
-            setMessage(res.message || 'Duyệt thành viên thành công!');
+            setMessage(res.message || 'Duyệt thành viên thành công.');
             setMembers((prev) => prev.filter((item) => item._id !== id));
         } catch (err) {
             setError(err.response?.data?.message || 'Duyệt thành viên thất bại.');

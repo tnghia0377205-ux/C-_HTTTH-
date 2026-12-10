@@ -1,5 +1,20 @@
 import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
+import {
+    LayoutDashboard,
+    Building2,
+    Users,
+    UserCheck,
+    UserPlus,
+    CalendarDays,
+    ClipboardCheck,
+    QrCode,
+    Award,
+    Newspaper,
+    Settings,
+    HeartHandshake,
+    LogOut
+} from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext.jsx';
 
 export default function Sidebar() {
@@ -12,88 +27,116 @@ export default function Sidebar() {
     };
 
     const roleText = isAdmin
-        ? 'Ban Chủ nhiệm'
+        ? 'Quản trị hệ thống'
         : user?.role === 'board_leader'
-        ? 'Trưởng ban / Điều phối'
-        : 'Thành viên';
+        ? 'Trưởng ban chuyên môn'
+        : 'Thành viên chính thức';
+
+    const subtitleText =
+        user?.department?.name && user?.fullName !== user.department.name
+            ? `${roleText} · ${user.department.name}`
+            : roleText;
 
     return (
         <aside className="sidebar">
             <div className="brand">
-                <div className="brand-logo">CLB</div>
+                <div className="brand-logo" aria-hidden="true">
+                    <HeartHandshake size={21} strokeWidth={1.85} />
+                </div>
                 <div>
-                    <h2>DẤU CHÂN TÌNH NGUYỆN</h2>
-                    <p>HỆ THỐNG QUẢN LÝ</p>
+                    <h2>Dấu Chân Tình Nguyện</h2>
+                    <p>Quản lý CLB Sinh viên</p>
                 </div>
             </div>
 
             <nav className="sidebar-nav">
                 <NavLink to="/" end>
-                    ▦ Tổng quan
+                    <LayoutDashboard size={17} strokeWidth={1.75} />
+                    <span>Tổng quan</span>
                 </NavLink>
 
                 <NavLink to="/departments">
-                    ❖ Ban / Nhóm cộng đồng
+                    <Building2 size={17} strokeWidth={1.75} />
+                    <span>Ban chuyên môn</span>
                 </NavLink>
 
                 {isOrganizer && (
                     <>
                         <NavLink to="/members">
-                            ♙ Quản lý thành viên
+                            <Users size={17} strokeWidth={1.75} />
+                            <span>Quản lý thành viên</span>
                         </NavLink>
                         {isAdmin && (
                             <NavLink to="/members/pending">
-                                ✓ Duyệt thành viên
+                                <UserCheck size={17} strokeWidth={1.75} />
+                                <span>Duyệt thành viên</span>
                             </NavLink>
                         )}
                         <NavLink to="/recruitment">
-                            ✚ Tuyển thành viên
+                            <UserPlus size={17} strokeWidth={1.75} />
+                            <span>Tuyển thành viên</span>
                         </NavLink>
                     </>
                 )}
 
                 <NavLink to="/activities">
-                    ▣ Hoạt động &amp; Sự kiện
+                    <CalendarDays size={17} strokeWidth={1.75} />
+                    <span>Hoạt động và Sự kiện</span>
                 </NavLink>
 
                 {isOrganizer && (
                     <NavLink to="/attendance">
-                        ▤ Quản lý điểm danh
+                        <ClipboardCheck size={17} strokeWidth={1.75} />
+                        <span>Quản lý điểm danh</span>
                     </NavLink>
                 )}
 
                 {!isAdmin && (
                     <NavLink to="/my-qr">
-                        ▦ Mã QR của tôi
+                        <QrCode size={17} strokeWidth={1.75} />
+                        <span>Mã QR của tôi</span>
                     </NavLink>
                 )}
 
                 <NavLink to="/certificates">
-                    ▧ {isAdmin ? 'Chứng nhận' : 'Chứng nhận của tôi'}
+                    <Award size={17} strokeWidth={1.75} />
+                    <span>{isAdmin ? 'Chứng nhận' : 'Chứng nhận của tôi'}</span>
                 </NavLink>
 
                 <NavLink to="/posts">
-                    ▤ Cộng đồng &amp; Tin tức
+                    <Newspaper size={17} strokeWidth={1.75} />
+                    <span>Cộng đồng và Tin tức</span>
                 </NavLink>
 
                 <NavLink to="/settings">
-                    ⚙ Hồ sơ &amp; Cài đặt
+                    <Settings size={17} strokeWidth={1.75} />
+                    <span>Hồ sơ và Cài đặt</span>
                 </NavLink>
             </nav>
 
             <div className="sidebar-bottom">
-                <div className="user-info">
-                    <div className="user-avatar">
+                <div
+                    className="user-info"
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => navigate('/settings')}
+                    onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') navigate('/settings');
+                    }}
+                    title="Mở hồ sơ và cài đặt tài khoản"
+                >
+                    <div className="user-avatar" aria-hidden="true">
                         {user?.fullName?.charAt(0)?.toUpperCase() || 'U'}
                     </div>
-                    <div>
-                        <strong>{user?.fullName}</strong>
-                        <p>{roleText}</p>
+                    <div className="user-meta">
+                        <strong>{user?.fullName || 'Tài khoản'}</strong>
+                        <p>{subtitleText}</p>
                     </div>
                 </div>
 
-                <button className="logout-button" onClick={handleLogout}>
-                    Đăng xuất
+                <button type="button" className="logout-button" onClick={handleLogout}>
+                    <LogOut size={15} strokeWidth={1.85} />
+                    <span>Đăng xuất</span>
                 </button>
             </div>
         </aside>

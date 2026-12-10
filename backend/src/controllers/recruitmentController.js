@@ -72,7 +72,7 @@ export const applyRecruitment = async (req, res) => {
 
         return res.status(201).json({
             success: true,
-            message: 'Nộp đơn ứng tuyển thành công! Ban Chủ nhiệm sẽ sớm liên hệ với bạn.',
+            message: 'Nộp đơn ứng tuyển thành công. Ban Chủ nhiệm sẽ sớm liên hệ với bạn.',
             application
         });
     } catch (error) {
