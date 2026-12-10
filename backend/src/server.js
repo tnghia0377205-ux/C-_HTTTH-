@@ -16,6 +16,8 @@ import certificateRoutes from './routes/certificateRoutes.js';
 import postRoutes from './routes/postRoutes.js';
 import dashboardRoutes from './routes/dashboardRoutes.js';
 import systemRoutes from './routes/systemRoutes.js';
+import financeRoutes from './routes/financeRoutes.js';
+import taskRoutes from './routes/taskRoutes.js';
 import { notFound, errorHandler } from './middlewares/errorMiddleware.js';
 
 const app = express();
@@ -70,6 +72,8 @@ app.use('/api/attendance', attendanceRoutes);
 app.use('/api/certificates', certificateRoutes);
 app.use('/api/posts', postRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/finance', financeRoutes);
+app.use('/api/tasks', taskRoutes);
 app.use('/api', systemRoutes);
 
 app.use(notFound);

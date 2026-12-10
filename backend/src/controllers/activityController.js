@@ -1,7 +1,9 @@
 ﻿import mongoose from 'mongoose';
 import Activity from '../models/Activity.js';
 import ActivityRegistration from '../models/ActivityRegistration.js';
+import ActivityTask from '../models/ActivityTask.js';
 import Attendance from '../models/Attendance.js';
+import FinanceTransaction from '../models/FinanceTransaction.js';
 import User from '../models/User.js';
 import { generateQrDataUrl } from '../services/qrService.js';
 import { recordAudit, notifyUsers } from '../services/auditService.js';
@@ -309,7 +311,11 @@ export const deleteActivity = async (req, res) => {
             });
         }
 
-        await ActivityRegistration.deleteMany({ activity: activity._id });
+        await Promise.all([
+            ActivityRegistration.deleteMany({ activity: activity._id }),
+            ActivityTask.deleteMany({ activity: activity._id }),
+            FinanceTransaction.updateMany({ activity: activity._id }, { $set: { activity: null } })
+        ]);
         await activity.deleteOne();
 
         await recordAudit({

@@ -97,6 +97,12 @@ const getPageMeta = (pathname, { isAdmin, isOrganizer }) => {
             subtitle: 'Cập nhật thông báo, bài viết và khoảnh khắc hoạt động của CLB'
         };
     }
+    if (pathname.startsWith('/finance')) {
+        return {
+            title: 'Tài chính và Quỹ CLB',
+            subtitle: 'Quản lý thu chi minh bạch theo Ban chuyên môn và từng sự kiện'
+        };
+    }
     if (pathname.startsWith('/settings')) {
         return {
             title: 'Hồ sơ và Cài đặt',

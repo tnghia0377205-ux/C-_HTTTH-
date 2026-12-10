@@ -1,4 +1,5 @@
 import ActivityRegistration from '../models/ActivityRegistration.js';
+import ActivityTask from '../models/ActivityTask.js';
 import Attendance from '../models/Attendance.js';
 import Certificate from '../models/Certificate.js';
 import Notification from '../models/Notification.js';
@@ -8,6 +9,7 @@ import User from '../models/User.js';
 export const cleanupMemberReferences = async (memberId) => {
     await Promise.all([
         ActivityRegistration.deleteMany({ member: memberId }),
+        ActivityTask.updateMany({ assignee: memberId }, { $set: { assignee: null } }),
         Attendance.deleteMany({ member: memberId }),
         Certificate.deleteMany({ member: memberId }),
         Notification.deleteMany({ recipient: memberId }),

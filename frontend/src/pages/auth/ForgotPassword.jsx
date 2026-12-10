@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, HeartHandshake, KeyRound, Mail, Lock, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, HeartHandshake, KeyRound, Mail, Lock, CheckCircle2, Eye, EyeOff } from 'lucide-react';
 import { forgotPasswordAPI, resetPasswordAPI } from '../../services/authService.js';
 import './Register.css';
 
@@ -9,12 +9,13 @@ export default function ForgotPassword() {
     const [email, setEmail] = useState('');
     const [otp, setOtp] = useState('');
     const [newPassword, setNewPassword] = useState('');
+    const [showPassword, setShowPassword] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const [message, setMessage] = useState('');
 
     const handleSendOtp = async (e) => {
-        e.preventDefault();
+        if (e?.preventDefault) e.preventDefault();
         setError('');
         setMessage('');
         try {
@@ -111,17 +112,35 @@ export default function ForgotPassword() {
                                 <Lock size={18} />
                                 <input
                                     id="forgot-new-password"
-                                    type="password"
+                                    type={showPassword ? 'text' : 'password'}
                                     placeholder="Nhập mật khẩu mới"
                                     value={newPassword}
                                     onChange={(e) => setNewPassword(e.target.value)}
                                     required
                                 />
+                                <button
+                                    type="button"
+                                    className="register-eye"
+                                    onClick={() => setShowPassword((prev) => !prev)}
+                                    aria-label="Hiện hoặc ẩn mật khẩu"
+                                >
+                                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                                </button>
                             </div>
                         </div>
                         <button className="register-submit" disabled={loading} type="submit">
                             {loading ? 'ĐANG XÁC NHẬN...' : 'ĐẶT LẠI MẬT KHẨU'}
                         </button>
+                        <div style={{ textAlign: 'center', marginTop: 12 }}>
+                            <button
+                                type="button"
+                                disabled={loading}
+                                onClick={handleSendOtp}
+                                style={{ background: 'none', border: 'none', color: '#0f62c9', fontSize: 13.5, fontWeight: 600, cursor: 'pointer' }}
+                            >
+                                Gửi lại mã OTP
+                            </button>
+                        </div>
                     </form>
                 )}
 

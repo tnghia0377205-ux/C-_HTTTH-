@@ -1,5 +1,7 @@
 import mongoose from 'mongoose';
 import Department from '../models/Department.js';
+import ActivityTask from '../models/ActivityTask.js';
+import FinanceTransaction from '../models/FinanceTransaction.js';
 import User from '../models/User.js';
 import { recordAudit } from '../services/auditService.js';
 import { syncMemberDepartmentLeadership } from '../services/memberService.js';
@@ -189,7 +191,9 @@ export const deleteDepartment = async (req, res) => {
             User.updateMany(
                 { department: dept._id, role: { $ne: 'admin' } },
                 { $set: { department: null, clubPosition: 'Thành viên chính thức', role: 'member' } }
-            )
+            ),
+            ActivityTask.updateMany({ department: dept._id }, { $set: { department: null } }),
+            FinanceTransaction.updateMany({ department: dept._id }, { $set: { department: null } })
         ]);
 
         await recordAudit({

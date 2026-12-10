@@ -180,6 +180,75 @@ export const issueCertificate = async (req, res) => {
     }
 };
 
+export const issueEligibleBatch = async (req, res) => {
+    try {
+        const members = await User.find({
+            role: { $in: ['member', 'board_leader'] },
+            status: 'active'
+        })
+            .select('_id fullName approvedAt createdAt')
+            .lean();
+
+        const existingCerts = await Certificate.find({
+            member: { $in: members.map((m) => m._id) }
+        }).select('member').lean();
+        const issuedSet = new Set(existingCerts.map((c) => String(c.member)));
+
+        const { statsByMember } = await calculateParticipationBatch(members);
+        const toIssue = members.filter((m) => {
+            if (issuedSet.has(String(m._id))) return false;
+            return Boolean(statsByMember.get(String(m._id))?.eligible);
+        });
+
+        if (toIssue.length === 0) {
+            return res.json({
+                success: true,
+                issuedCount: 0,
+                message: 'Không có thành viên đủ điều kiện nào chưa được cấp chứng nhận.'
+            });
+        }
+
+        const docs = await Promise.all(
+            toIssue.map((m) => {
+                const st = statsByMember.get(String(m._id));
+                return Certificate.create({
+                    member: m._id,
+                    totalActivities: st.totalActivities,
+                    attendedActivities: st.attendedActivities,
+                    participationRate: st.participationRate,
+                    issuedBy: req.user.id
+                });
+            })
+        );
+
+        await Promise.all(
+            docs.map((cert) =>
+                notifyUsers([cert.member], {
+                    title: 'Đã được cấp Giấy chứng nhận CLB',
+                    message: `Mã chứng nhận: ${cert.certificateCode} (${cert.participationRate}% tham gia).`,
+                    type: 'certificate',
+                    link: '/certificates'
+                })
+            )
+        );
+
+        await recordAudit({
+            req,
+            action: 'ISSUE_CERTIFICATE_BATCH',
+            targetType: 'Certificate',
+            details: `Cấp chứng nhận hàng loạt cho ${docs.length} thành viên đủ điều kiện`
+        });
+
+        return res.status(201).json({
+            success: true,
+            issuedCount: docs.length,
+            message: `Đã cấp chứng nhận hàng loạt cho ${docs.length} thành viên.`
+        });
+    } catch (error) {
+        return res.status(500).json({ success: false, message: error.message });
+    }
+};
+
 export const verifyCertificateCode = async (req, res) => {
     try {
         const code = String(req.params.code || '').trim();

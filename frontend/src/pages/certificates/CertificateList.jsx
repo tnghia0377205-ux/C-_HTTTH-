@@ -1,11 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import * as XLSX from 'xlsx';
+import { FileSpreadsheet, Award } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext.jsx';
 
 import {
     getCertificateSummaryAPI,
     getMyCertificateAPI,
-    issueCertificateAPI
+    issueCertificateAPI,
+    issueBatchCertificatesAPI
 } from '../../services/certificateService.js';
 import { getDepartmentsAPI } from '../../services/departmentService.js';
 
@@ -74,6 +77,57 @@ const CertificateList = () => {
         } finally {
             setIssuingId(null);
         }
+    };
+
+    const handleBatchIssue = async () => {
+        if (!window.confirm('Cấp chứng nhận hàng loạt cho toàn bộ thành viên đủ điều kiện chưa được cấp?')) {
+            return;
+        }
+        try {
+            setIssuingId('batch');
+            setMessage('');
+            setError('');
+            const res = await issueBatchCertificatesAPI();
+            setMessage(res.message || 'Đã xử lý cấp chứng nhận hàng loạt.');
+            await loadData();
+        } catch (err) {
+            setError(err.response?.data?.message || 'Không thể cấp chứng nhận hàng loạt.');
+        } finally {
+            setIssuingId(null);
+        }
+    };
+
+    const handleExportCertificates = (rowsSource = []) => {
+        if (!rowsSource.length) {
+            setError('Chưa có dữ liệu chứng nhận để xuất Excel.');
+            return;
+        }
+        const rows = rowsSource.map((item, idx) => {
+            const m = item.member || {};
+            const s = item.stats || item;
+            const c = item.certificate;
+            return {
+                STT: idx + 1,
+                'Họ và tên': m.fullName || '',
+                'MSSV': m.studentId || '',
+                Email: m.email || '',
+                Ban: m.department?.name || 'Chưa phân Ban',
+                'Số buổi tham gia': `${s.attendedActivities ?? 0}/${s.totalActivities ?? 0}`,
+                'Tỷ lệ (%)': s.participationRate ?? 0,
+                'Điểm CTXH': s.totalPoints ?? 0,
+                'Điều kiện': s.eligible ? 'Đủ điều kiện' : 'Chưa đủ',
+                'Mã chứng nhận': c?.certificateCode || 'Chưa cấp',
+                'Ngày cấp': c?.issuedAt ? new Date(c.issuedAt).toLocaleDateString('vi-VN') : ''
+            };
+        });
+        const ws = XLSX.utils.json_to_sheet(rows);
+        ws['!cols'] = [
+            { wch: 6 }, { wch: 24 }, { wch: 14 }, { wch: 28 }, { wch: 24 },
+            { wch: 16 }, { wch: 12 }, { wch: 12 }, { wch: 16 }, { wch: 22 }, { wch: 15 }
+        ];
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Chung_nhan');
+        XLSX.writeFile(wb, 'Danh_sach_Chung_nhan_CLB.xlsx');
     };
 
     const formatDate = (date) => {
@@ -214,6 +268,22 @@ const CertificateList = () => {
                                     <option key={dept._id} value={dept._id}>{dept.name}</option>
                                 ))}
                             </select>
+                            <button
+                                type="button"
+                                className="btn-refresh"
+                                onClick={() => handleExportCertificates(members)}
+                            >
+                                <FileSpreadsheet size={15} /> Xuất Excel
+                            </button>
+                            <button
+                                type="button"
+                                className="btn-approve"
+                                disabled={issuingId === 'batch'}
+                                onClick={handleBatchIssue}
+                            >
+                                <Award size={15} />
+                                {issuingId === 'batch' ? 'Đang cấp...' : 'Cấp hàng loạt đủ ĐK'}
+                            </button>
                         </div>
                     </div>
 

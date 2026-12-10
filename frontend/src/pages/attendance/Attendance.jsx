@@ -13,15 +13,18 @@ import {
     MapPin,
     Clock,
     QrCode,
-    Trash2
+    Trash2,
+    UserCheck
 } from 'lucide-react';
 
 import {
     getActivitiesAPI,
     scanAttendanceAPI,
+    manualAttendanceAPI,
     getAttendanceAPI,
     deleteAttendanceAPI
 } from '../../services/clubActivityService';
+import { getMembersAPI } from '../../services/memberService';
 
 const getArray = (result) => {
     if (Array.isArray(result)) return result;
@@ -51,6 +54,10 @@ export default function Attendance() {
     const [message, setMessage] = useState(null);
     const [cameraError, setCameraError] = useState('');
     const [deletingId, setDeletingId] = useState('');
+    const [members, setMembers] = useState([]);
+    const [manualMemberId, setManualMemberId] = useState('');
+    const [manualNote, setManualNote] = useState('');
+    const [manualSubmitting, setManualSubmitting] = useState(false);
 
     const scannerRef = useRef(null);
     const lastScannedRef = useRef('');
@@ -90,6 +97,9 @@ export default function Attendance() {
 
     useEffect(() => {
         loadActivities();
+        getMembersAPI({ limit: 300, status: 'active' })
+            .then((res) => setMembers(res.members || []))
+            .catch(() => setMembers([]));
     }, []);
 
     useEffect(() => {
@@ -269,6 +279,33 @@ export default function Attendance() {
     };
     const refreshAttendance = () => {
         loadAttendances(selectedActivity);
+    };
+
+    const handleManualAttendance = async (e) => {
+        e.preventDefault();
+        if (!selectedActivity || !manualMemberId) return;
+        try {
+            setManualSubmitting(true);
+            const res = await manualAttendanceAPI(
+                selectedActivity,
+                manualMemberId,
+                manualNote || 'Điểm danh thủ công'
+            );
+            setMessage({
+                type: 'success',
+                text: res.message || 'Điểm danh thủ công thành công.'
+            });
+            setManualMemberId('');
+            setManualNote('');
+            await loadAttendances(selectedActivity);
+        } catch (error) {
+            setMessage({
+                type: 'error',
+                text: error.response?.data?.message || 'Điểm danh thủ công thất bại.'
+            });
+        } finally {
+            setManualSubmitting(false);
+        }
     };
 
     const handleDeleteAttendance = async (item) => {
@@ -488,6 +525,75 @@ export default function Attendance() {
                         }
                         {message.text}
                     </div>
+                )}
+
+                {selectedActivity && (
+                    <form
+                        onSubmit={handleManualAttendance}
+                        style={{
+                            marginTop: '20px',
+                            padding: '16px',
+                            borderRadius: '10px',
+                            background: '#f8fafc',
+                            border: '1px solid #e2e8f0',
+                            display: 'grid',
+                            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                            gap: '12px',
+                            alignItems: 'end'
+                        }}
+                    >
+                        <div>
+                            <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, marginBottom: '6px', color: '#0f172a' }}>
+                                Điểm danh thủ công (dành cho TV quên mã QR)
+                            </label>
+                            <select
+                                value={manualMemberId}
+                                onChange={(e) => setManualMemberId(e.target.value)}
+                                style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#fff' }}
+                            >
+                                <option value="">-- Chọn thành viên đang hoạt động --</option>
+                                {members.map((m) => {
+                                    const alreadyChecked = attendances.some(
+                                        (a) => String(a.member?._id || a.member) === String(m._id)
+                                    );
+                                    return (
+                                        <option key={m._id} value={m._id} disabled={alreadyChecked}>
+                                            {m.fullName} {m.studentId ? `(${m.studentId})` : ''} {alreadyChecked ? '- Đã điểm danh' : ''}
+                                        </option>
+                                    );
+                                })}
+                            </select>
+                        </div>
+
+                        <div>
+                            <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, marginBottom: '6px', color: '#0f172a' }}>
+                                Ghi chú điểm danh
+                            </label>
+                            <input
+                                type="text"
+                                placeholder="VD: Quên điện thoại, có mặt đúng giờ"
+                                value={manualNote}
+                                onChange={(e) => setManualNote(e.target.value)}
+                                style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', boxSizing: 'border-box' }}
+                            />
+                        </div>
+
+                        <div>
+                            <button
+                                type="submit"
+                                disabled={!manualMemberId || manualSubmitting}
+                                style={{
+                                    ...styles.button,
+                                    width: '100%',
+                                    justifyContent: 'center',
+                                    background: '#059669'
+                                }}
+                            >
+                                <UserCheck size={16} />
+                                {manualSubmitting ? 'Đang ghi nhận...' : 'Xác nhận có mặt'}
+                            </button>
+                        </div>
+                    </form>
                 )}
             </div>
 

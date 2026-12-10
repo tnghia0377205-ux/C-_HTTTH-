@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import * as XLSX from 'xlsx';
 import {
     Search, Plus, Pencil, Trash2, RefreshCw, Users,
     Eye, Lock, Unlock, CalendarDays, UserCheck,
-    Clock, UserX, Filter, ChevronLeft, ChevronRight
+    Clock, UserX, Filter, ChevronLeft, ChevronRight, Download
 } from 'lucide-react';
 
 import {
@@ -192,6 +193,29 @@ export default function MemberList() {
     const startIndex = (safePage - 1) * PAGE_SIZE;
     const displayedMembers = members.slice(startIndex, startIndex + PAGE_SIZE);
 
+    const handleExportMembers = () => {
+        if (!members.length) return;
+        const rows = members.map((m, idx) => ({
+            STT: idx + 1,
+            'Họ và tên': m.fullName || '',
+            'Mã sinh viên': m.studentId || '',
+            Email: m.email || '',
+            'Số điện thoại': m.phone || '',
+            Ban: m.department?.name || 'Chưa phân Ban',
+            'Chức vụ': m.clubPosition || (m.role === 'admin' ? 'Ban Chủ nhiệm' : m.role === 'board_leader' ? 'Trưởng ban' : 'Thành viên'),
+            'Điểm CTXH': m.points ?? 0,
+            'Trạng thái': statusMap[m.status]?.label || m.status || ''
+        }));
+        const ws = XLSX.utils.json_to_sheet(rows);
+        ws['!cols'] = [
+            { wch: 6 }, { wch: 24 }, { wch: 15 }, { wch: 28 },
+            { wch: 15 }, { wch: 22 }, { wch: 18 }, { wch: 12 }, { wch: 18 }
+        ];
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Thành viên');
+        XLSX.writeFile(wb, `Danh_sach_thanh_vien_${new Date().toISOString().slice(0, 10)}.xlsx`);
+    };
+
     return (
         <div className="mm-page">
             <div className="mm-stats">
@@ -220,15 +244,40 @@ export default function MemberList() {
                         <p>{members.length} kết quả phù hợp</p>
                     </div>
 
-                    {isAdmin && (
+                    <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
                         <button
-                            className="mm-add-button"
-                            onClick={() => navigate('/members/create')}
+                            type="button"
+                            onClick={handleExportMembers}
+                            disabled={members.length === 0}
+                            style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: 7,
+                                padding: '10px 14px',
+                                borderRadius: 10,
+                                border: '1px solid #cbd5e1',
+                                background: '#ffffff',
+                                color: '#0f172a',
+                                fontWeight: 700,
+                                fontSize: 13.5,
+                                cursor: members.length === 0 ? 'not-allowed' : 'pointer',
+                                opacity: members.length === 0 ? 0.5 : 1
+                            }}
                         >
-                            <Plus size={18} />
-                            Thêm thành viên
+                            <Download size={16} />
+                            Xuất Excel
                         </button>
-                    )}
+
+                        {isAdmin && (
+                            <button
+                                className="mm-add-button"
+                                onClick={() => navigate('/members/create')}
+                            >
+                                <Plus size={18} />
+                                Thêm thành viên
+                            </button>
+                        )}
+                    </div>
                 </div>
 
                 <div className="mm-toolbar">

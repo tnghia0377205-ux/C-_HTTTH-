@@ -6,6 +6,7 @@ import Attendance from '../models/Attendance.js';
 import Certificate from '../models/Certificate.js';
 import Post from '../models/Post.js';
 import Recruitment from '../models/Recruitment.js';
+import FinanceTransaction from '../models/FinanceTransaction.js';
 import { calculateParticipationBatch } from '../services/certificateService.js';
 
 export const getDashboardStats = async (req, res) => {
@@ -27,7 +28,8 @@ export const getDashboardStats = async (req, res) => {
             deptCounts,
             monthlyAttendance,
             topActiveRaw,
-            upcomingEventsRaw
+            upcomingEventsRaw,
+            financeTotals
         ] = await Promise.all([
             User.countDocuments({ role: { $in: ['member', 'board_leader'] }, status: { $ne: 'pending' } }),
             User.countDocuments({ role: { $in: ['member', 'board_leader'] }, status: 'active' }),
@@ -80,8 +82,15 @@ export const getDashboardStats = async (req, res) => {
                 .sort({ startTime: 1 })
                 .limit(5)
                 .populate('organizerDepartment', 'name code color')
-                .lean()
+                .lean(),
+            FinanceTransaction.aggregate([
+                { $group: { _id: '$type', total: { $sum: '$amount' } } }
+            ])
         ]);
+
+        const totalIncome = financeTotals.find((f) => f._id === 'income')?.total || 0;
+        const totalExpense = financeTotals.find((f) => f._id === 'expense')?.total || 0;
+        const fundBalance = totalIncome - totalExpense;
 
         const upcomingActivities = allActivities.filter((a) => a.status !== 'cancelled' && now < new Date(a.startTime)).length;
         const ongoingActivities = allActivities.filter((a) => a.status !== 'cancelled' && now >= new Date(a.startTime) && now <= new Date(a.endTime)).length;
@@ -147,7 +156,8 @@ export const getDashboardStats = async (req, res) => {
                 totalRegistrations,
                 issuedCertificates,
                 pendingRecruitments,
-                totalPosts
+                totalPosts,
+                fundBalance
             },
             charts: {
                 membersByDepartment,

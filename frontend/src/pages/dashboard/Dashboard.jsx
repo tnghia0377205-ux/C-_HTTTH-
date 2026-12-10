@@ -19,10 +19,13 @@ import {
     Award,
     Building2,
     UserPlus,
-    Clock
+    Clock,
+    Wallet,
+    ClipboardList
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext.jsx';
 import { getDashboardAPI } from '../../services/dashboardService.js';
+import { getMyTasksAPI, updateTaskAPI } from '../../services/taskService.js';
 import StatCard from '../../components/dashboard/StatCard.jsx';
 
 const PIE_COLORS = ['#0f62c9', '#0d7a82', '#10b981', '#d97706', '#3b82f6', '#94a3b8'];
@@ -32,13 +35,18 @@ export default function Dashboard() {
     const navigate = useNavigate();
 
     const [data, setData] = useState(null);
+    const [myTasks, setMyTasks] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
 
     const loadDashboard = async () => {
         try {
-            const res = await getDashboardAPI();
+            const [res, taskRes] = await Promise.all([
+                getDashboardAPI(),
+                getMyTasksAPI().catch(() => ({ tasks: [] }))
+            ]);
             setData(res);
+            setMyTasks(taskRes.tasks || []);
             setError('');
         } catch (err) {
             setError(err.response?.data?.message || 'Không thể tải dữ liệu thống kê.');
@@ -142,6 +150,15 @@ export default function Dashboard() {
                     icon={Award}
                     onClick={() => navigate('/certificates')}
                 />
+                {isOrganizer && (
+                    <StatCard
+                        label="Quỹ CLB hiện tại"
+                        value={`${Number(s.fundBalance ?? 0).toLocaleString('vi-VN')} đ`}
+                        sub="Quản lý thu chi & sự kiện"
+                        icon={Wallet}
+                        onClick={() => navigate('/finance')}
+                    />
+                )}
             </section>
 
             {my && (
@@ -308,6 +325,69 @@ export default function Dashboard() {
                                         <strong style={{ color: '#0f62c9' }}>{m.attendedCount} buổi</strong>
                                         <div style={{ fontSize: 12, color: '#15803d', fontWeight: 600 }}>{m.points || 0} điểm</div>
                                     </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </section>
+
+                <section className="panel">
+                    <h3 style={{ marginBottom: 12, display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <ClipboardList size={18} strokeWidth={1.75} color="#0f62c9" /> Nhiệm vụ được giao ({myTasks.filter((t) => t.status !== 'done').length} đang mở)
+                    </h3>
+                    {myTasks.length === 0 ? (
+                        <p style={{ color: '#64748b', fontSize: 14 }}>Bạn chưa có nhiệm vụ tổ chức sự kiện nào được phân công.</p>
+                    ) : (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                            {myTasks.slice(0, 6).map((task) => (
+                                <div
+                                    key={task._id}
+                                    style={{
+                                        display: 'flex',
+                                        justifyContent: 'space-between',
+                                        alignItems: 'center',
+                                        gap: 10,
+                                        padding: '10px 12px',
+                                        borderRadius: 10,
+                                        background: '#f8fafc',
+                                        border: '1px solid rgba(15, 23, 42, 0.08)'
+                                    }}
+                                >
+                                    <div
+                                        style={{ minWidth: 0, cursor: task.activity?._id ? 'pointer' : 'default' }}
+                                        onClick={() => task.activity?._id && navigate(`/activities/${task.activity._id}`)}
+                                    >
+                                        <strong style={{ display: 'block', color: '#0f172a' }}>{task.title}</strong>
+                                        <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>
+                                            {task.activity?.title || 'Hoạt động CLB'}
+                                            {task.deadline ? ` • Hạn: ${new Date(task.deadline).toLocaleDateString('vi-VN')}` : ''}
+                                        </div>
+                                    </div>
+                                    <select
+                                        value={task.status}
+                                        onChange={async (e) => {
+                                            const nextStatus = e.target.value;
+                                            try {
+                                                await updateTaskAPI(task._id, { status: nextStatus });
+                                                setMyTasks((prev) => prev.map((t) => (t._id === task._id ? { ...t, status: nextStatus } : t)));
+                                            } catch {
+                                                // ignore transient error
+                                            }
+                                        }}
+                                        style={{
+                                            padding: '5px 8px',
+                                            borderRadius: 8,
+                                            border: '1px solid #cbd5e1',
+                                            fontSize: 12,
+                                            fontWeight: 700,
+                                            background: task.status === 'done' ? '#ecfdf5' : task.status === 'in_progress' ? '#eff6ff' : '#fff',
+                                            color: task.status === 'done' ? '#059669' : task.status === 'in_progress' ? '#1d4ed8' : '#475569'
+                                        }}
+                                    >
+                                        <option value="todo">Chờ làm</option>
+                                        <option value="in_progress">Đang làm</option>
+                                        <option value="done">Hoàn thành</option>
+                                    </select>
                                 </div>
                             ))}
                         </div>

@@ -1,5 +1,5 @@
 ﻿import React, { useEffect, useRef, useState } from 'react';
-import { Heart, Newspaper } from 'lucide-react';
+import { Heart, Newspaper, Pin, Globe, Trash2 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext.jsx';
 import {
     getPostsAPI,
@@ -7,10 +7,13 @@ import {
     updatePostAPI,
     deletePostAPI,
     toggleLikePostAPI,
-    addCommentPostAPI
+    addCommentPostAPI,
+    deleteCommentPostAPI
 } from '../../services/postService.js';
 import { resolveAssetUrl } from '../../services/api.js';
 import './PostList.css';
+
+const POST_CATEGORIES = ['Tin tức', 'Hoạt động', 'Tuyển thành viên', 'Thông báo'];
 
 function PostList() {
     const { isAdmin, isOrganizer, user } = useAuth();
@@ -23,10 +26,14 @@ function PostList() {
     const [editingPost, setEditingPost] = useState(null);
     const [title, setTitle] = useState('');
     const [content, setContent] = useState('');
+    const [category, setCategory] = useState('Tin tức');
+    const [isPinned, setIsPinned] = useState(false);
+    const [isPublic, setIsPublic] = useState(true);
     const [selectedImages, setSelectedImages] = useState([]);
     const [keptImages, setKeptImages] = useState([]);
     const [submitting, setSubmitting] = useState(false);
     const [search, setSearch] = useState('');
+    const [categoryFilter, setCategoryFilter] = useState('');
     const fileInputRef = useRef(null);
 
     const loadPosts = async () => {
@@ -59,6 +66,9 @@ function PostList() {
     const resetForm = () => {
         setTitle('');
         setContent('');
+        setCategory('Tin tức');
+        setIsPinned(false);
+        setIsPublic(true);
         setSelectedImages([]);
         setKeptImages([]);
         setEditingPost(null);
@@ -78,6 +88,9 @@ function PostList() {
         setEditingPost(post);
         setTitle(post.title || '');
         setContent(post.content || '');
+        setCategory(post.category || 'Tin tức');
+        setIsPinned(Boolean(post.isPinned));
+        setIsPublic(post.isPublic !== false);
         setKeptImages(post.images || []);
         setSelectedImages([]);
         setShowForm(true);
@@ -150,6 +163,9 @@ function PostList() {
             const formData = new FormData();
             formData.append('title', title.trim());
             formData.append('content', content.trim());
+            formData.append('category', category);
+            formData.append('isPinned', String(isPinned));
+            formData.append('isPublic', String(isPublic));
             formData.append('keepImages', JSON.stringify(keptImages));
 
             selectedImages.forEach(item => {
@@ -190,6 +206,7 @@ function PostList() {
     };
 
     const filteredPosts = posts.filter(post => {
+        if (categoryFilter && post.category !== categoryFilter) return false;
         const keyword = search.toLowerCase().trim();
 
         return (
@@ -210,13 +227,23 @@ function PostList() {
 
     return (
         <div className="posts-page">
-            <div className="posts-toolbar">
+            <div className="posts-toolbar" style={{ flexWrap: 'wrap', gap: 10 }}>
                 <input
                     type="text"
                     placeholder="Tìm kiếm bài viết..."
                     value={search}
                     onChange={event => setSearch(event.target.value)}
                 />
+                <select
+                    value={categoryFilter}
+                    onChange={(e) => setCategoryFilter(e.target.value)}
+                    style={{ padding: '9px 12px', borderRadius: 10, border: '1px solid rgba(15, 23, 42, 0.14)', background: '#fff', fontSize: 14 }}
+                >
+                    <option value="">Tất cả chuyên mục</option>
+                    {POST_CATEGORIES.map((cat) => (
+                        <option key={cat} value={cat}>{cat}</option>
+                    ))}
+                </select>
                 <span>{filteredPosts.length} bài viết</span>
                 {(isAdmin || isOrganizer) && (
                     <button className="post-create-btn" onClick={openCreateForm}>
@@ -242,6 +269,28 @@ function PostList() {
                             placeholder="Nhập tiêu đề bài viết..."
                             required
                         />
+
+                        <label>Chuyên mục</label>
+                        <select
+                            value={category}
+                            onChange={(e) => setCategory(e.target.value)}
+                            style={{ width: '100%', padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(15, 23, 42, 0.14)', marginBottom: 12, background: '#fff' }}
+                        >
+                            {POST_CATEGORIES.map((cat) => (
+                                <option key={cat} value={cat}>{cat}</option>
+                            ))}
+                        </select>
+
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 18, marginBottom: 14, fontSize: 13.5, color: '#334155' }}>
+                            <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, margin: 0, cursor: 'pointer' }}>
+                                <input type="checkbox" checked={isPinned} onChange={(e) => setIsPinned(e.target.checked)} />
+                                Ghim lên đầu bảng tin
+                            </label>
+                            <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, margin: 0, cursor: 'pointer' }}>
+                                <input type="checkbox" checked={isPublic} onChange={(e) => setIsPublic(e.target.checked)} />
+                                Hiển thị công khai trên Cổng Portal
+                            </label>
+                        </div>
 
                         <label>Nội dung bài viết</label>
                         <textarea
@@ -350,6 +399,21 @@ function PostList() {
                             </div>
 
                             <div className="post-card-content">
+                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
+                                    <span style={{ fontSize: 11.5, fontWeight: 600, padding: '2px 9px', borderRadius: 99, background: '#eff6ff', color: '#0f62c9' }}>
+                                        {post.category || 'Tin tức'}
+                                    </span>
+                                    {post.isPinned && (
+                                        <span style={{ fontSize: 11.5, fontWeight: 600, padding: '2px 9px', borderRadius: 99, background: '#fef3c7', color: '#b45309', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                                            <Pin size={11} /> Đã ghim
+                                        </span>
+                                    )}
+                                    {post.isPublic !== false && (
+                                        <span style={{ fontSize: 11.5, fontWeight: 500, padding: '2px 9px', borderRadius: 99, background: '#f1f5f9', color: '#475569', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                                            <Globe size={11} /> Công khai Portal
+                                        </span>
+                                    )}
+                                </div>
                                 <h2>{post.title}</h2>
                                 <p>{post.content}</p>
                             </div>
@@ -410,11 +474,31 @@ function PostList() {
 
                                 {(post.comments || []).length > 0 && (
                                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 160, overflowY: 'auto' }}>
-                                        {post.comments.map((c) => (
-                                            <div key={c._id} style={{ background: '#f8fafc', padding: '7px 10px', borderRadius: 8, fontSize: 13 }}>
-                                                <strong>{c.authorName}:</strong> {c.content}
-                                            </div>
-                                        ))}
+                                        {post.comments.map((c) => {
+                                            const canDeleteComment = isAdmin || String(c.user) === String(user?.id || user?._id);
+                                            return (
+                                                <div key={c._id} style={{ background: '#f8fafc', padding: '7px 10px', borderRadius: 8, fontSize: 13, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                                                    <div>
+                                                        <strong>{c.authorName}:</strong> {c.content}
+                                                    </div>
+                                                    {canDeleteComment && (
+                                                        <button
+                                                            type="button"
+                                                            title="Xóa bình luận"
+                                                            onClick={async () => {
+                                                                try {
+                                                                    const res = await deleteCommentPostAPI(post._id, c._id);
+                                                                    setPosts((prev) => prev.map((p) => (p._id === post._id ? res.data : p)));
+                                                                } catch {}
+                                                            }}
+                                                            style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', padding: 2 }}
+                                                        >
+                                                            <Trash2 size={13} />
+                                                        </button>
+                                                    )}
+                                                </div>
+                                            );
+                                        })}
                                     </div>
                                 )}
 

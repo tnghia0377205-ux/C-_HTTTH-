@@ -22,6 +22,7 @@ import ActivityDetail from './pages/activities/ActivityDetail.jsx';
 import Attendance from './pages/attendance/Attendance.jsx';
 import CertificateList from './pages/certificates/CertificateList.jsx';
 import PostList from './pages/posts/PostList.jsx';
+import FinanceList from './pages/finance/FinanceList.jsx';
 import Settings from './pages/settings/Settings.jsx';
 
 import './App.css';
@@ -85,6 +86,10 @@ function AuthenticatedShell() {
                     element={<ProtectedRoute organizerOnly><MemberDetail /></ProtectedRoute>}
                 />
                 <Route path="/posts" element={<PostList />} />
+                <Route
+                    path="/finance"
+                    element={<ProtectedRoute organizerOnly><FinanceList /></ProtectedRoute>}
+                />
                 <Route path="/settings" element={<Settings />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>

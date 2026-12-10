@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, CalendarDays, MapPin, Users, Award, QrCode, CheckCircle2, UserCheck } from 'lucide-react';
+import { ArrowLeft, CalendarDays, MapPin, Users, Award, QrCode, CheckCircle2, UserCheck, ClipboardList, Plus, Trash2 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext.jsx';
 import {
     getActivityDetailAPI,
@@ -10,14 +10,42 @@ import {
     manualAttendanceAPI,
     selfCheckInAPI
 } from '../../services/clubActivityService.js';
+import { getTasksByActivityAPI, createTaskAPI, updateTaskAPI, deleteTaskAPI } from '../../services/taskService.js';
+import { getMembersAPI } from '../../services/memberService.js';
+import { getDepartmentsAPI } from '../../services/departmentService.js';
+
+const TASK_STATUS_META = {
+    todo: { label: 'Chờ làm', bg: '#f1f5f9', color: '#475569' },
+    in_progress: { label: 'Đang thực hiện', bg: '#eff6ff', color: '#1d4ed8' },
+    done: { label: 'Hoàn thành', bg: '#ecfdf5', color: '#059669' }
+};
+
+const TASK_PRIORITY_META = {
+    low: { label: 'Thấp', bg: '#f1f5f9', color: '#64748b' },
+    medium: { label: 'Trung bình', bg: '#fffbeb', color: '#b45309' },
+    high: { label: 'Ưu tiên cao', bg: '#fef2f2', color: '#b91c1c' }
+};
 
 export default function ActivityDetail() {
     const { id } = useParams();
     const navigate = useNavigate();
-    const { isOrganizer } = useAuth();
+    const { user, isOrganizer } = useAuth();
 
     const [activity, setActivity] = useState(null);
     const [registrations, setRegistrations] = useState([]);
+    const [tasks, setTasks] = useState([]);
+    const [members, setMembers] = useState([]);
+    const [departments, setDepartments] = useState([]);
+    const [showTaskForm, setShowTaskForm] = useState(false);
+    const [taskForm, setTaskForm] = useState({
+        title: '',
+        description: '',
+        assignee: '',
+        department: '',
+        deadline: '',
+        priority: 'medium'
+    });
+    const [taskSaving, setTaskSaving] = useState(false);
     const [checkCodeInput, setCheckCodeInput] = useState('');
     const [loading, setLoading] = useState(true);
     const [msg, setMsg] = useState('');
@@ -26,12 +54,22 @@ export default function ActivityDetail() {
     const loadDetail = async () => {
         try {
             setLoading(true);
-            const res = await getActivityDetailAPI(id);
+            const [res, taskRes] = await Promise.all([
+                getActivityDetailAPI(id),
+                getTasksByActivityAPI(id).catch(() => ({ tasks: [] }))
+            ]);
             setActivity(res.activity);
+            setTasks(taskRes.tasks || []);
 
             if (isOrganizer) {
-                const regRes = await getActivityRegistrationsAPI(id);
+                const [regRes, memRes, depRes] = await Promise.all([
+                    getActivityRegistrationsAPI(id),
+                    getMembersAPI({ limit: 200, status: 'active' }).catch(() => ({ members: [] })),
+                    getDepartmentsAPI().catch(() => ({ departments: [] }))
+                ]);
                 setRegistrations(regRes.registrations || []);
+                setMembers(memRes.members || []);
+                setDepartments(depRes.departments || []);
             }
         } catch (ex) {
             setErr(ex.response?.data?.message || 'Không thể tải chi tiết sự kiện.');
@@ -87,6 +125,57 @@ export default function ActivityDetail() {
             await loadDetail();
         } catch (ex) {
             setErr(ex.response?.data?.message || 'Điểm danh thất bại.');
+        }
+    };
+
+    const handleCreateTask = async (e) => {
+        e.preventDefault();
+        if (!taskForm.title.trim()) return;
+        setMsg('');
+        setErr('');
+        setTaskSaving(true);
+        try {
+            const res = await createTaskAPI({
+                activityId: id,
+                title: taskForm.title,
+                description: taskForm.description,
+                assignee: taskForm.assignee || null,
+                department: taskForm.department || null,
+                deadline: taskForm.deadline || null,
+                priority: taskForm.priority
+            });
+            setMsg(res.message || 'Đã giao nhiệm vụ.');
+            setTaskForm({ title: '', description: '', assignee: '', department: '', deadline: '', priority: 'medium' });
+            setShowTaskForm(false);
+            await loadDetail();
+        } catch (ex) {
+            setErr(ex.response?.data?.message || 'Không thể tạo nhiệm vụ.');
+        } finally {
+            setTaskSaving(false);
+        }
+    };
+
+    const handleUpdateTaskStatus = async (taskId, status) => {
+        setMsg('');
+        setErr('');
+        try {
+            const res = await updateTaskAPI(taskId, { status });
+            setMsg(res.message || 'Đã cập nhật trạng thái nhiệm vụ.');
+            setTasks((prev) => prev.map((t) => (t._id === taskId ? (res.task || { ...t, status }) : t)));
+        } catch (ex) {
+            setErr(ex.response?.data?.message || 'Không thể cập nhật nhiệm vụ.');
+        }
+    };
+
+    const handleDeleteTask = async (taskId) => {
+        setMsg('');
+        setErr('');
+        try {
+            const res = await deleteTaskAPI(taskId);
+            setMsg(res.message || 'Đã xóa nhiệm vụ.');
+            setTasks((prev) => prev.filter((t) => t._id !== taskId));
+        } catch (ex) {
+            setErr(ex.response?.data?.message || 'Không thể xóa nhiệm vụ.');
         }
     };
 
@@ -271,6 +360,205 @@ export default function ActivityDetail() {
                     )}
                 </section>
             )}
+
+            <section className="panel">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 14 }}>
+                    <div>
+                        <h3 style={{ display: 'flex', alignItems: 'center', gap: 8, margin: 0 }}>
+                            <ClipboardList size={18} /> Phân công nhiệm vụ ban tổ chức ({tasks.length})
+                        </h3>
+                        <p style={{ margin: '4px 0 0', fontSize: 13, color: '#64748b' }}>
+                            Phân công công việc hậu cần, truyền thông và điều phối nhân sự cho sự kiện.
+                        </p>
+                    </div>
+                    {isOrganizer && (
+                        <button
+                            type="button"
+                            onClick={() => setShowTaskForm((prev) => !prev)}
+                            style={{ padding: '8px 14px', borderRadius: 8, border: 'none', background: '#0f62c9', color: '#fff', display: 'inline-flex', alignItems: 'center', gap: 6, cursor: 'pointer', fontWeight: 600 }}
+                        >
+                            <Plus size={15} /> {showTaskForm ? 'Đóng biểu mẫu' : 'Giao nhiệm vụ mới'}
+                        </button>
+                    )}
+                </div>
+
+                {isOrganizer && showTaskForm && (
+                    <form
+                        onSubmit={handleCreateTask}
+                        style={{
+                            marginBottom: 16,
+                            padding: 14,
+                            borderRadius: 12,
+                            background: '#f8fafc',
+                            border: '1px solid rgba(15, 23, 42, 0.08)',
+                            display: 'grid',
+                            gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
+                            gap: 10
+                        }}
+                    >
+                        <div>
+                            <label style={{ display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 4 }}>Tên nhiệm vụ *</label>
+                            <input
+                                type="text"
+                                required
+                                placeholder="VD: Chuẩn bị âm thanh, standee..."
+                                value={taskForm.title}
+                                onChange={(e) => setTaskForm((f) => ({ ...f, title: e.target.value }))}
+                                style={{ width: '100%', padding: '8px 10px', borderRadius: 8, border: '1px solid #cbd5e1' }}
+                            />
+                        </div>
+                        <div>
+                            <label style={{ display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 4 }}>Người phụ trách</label>
+                            <select
+                                value={taskForm.assignee}
+                                onChange={(e) => setTaskForm((f) => ({ ...f, assignee: e.target.value }))}
+                                style={{ width: '100%', padding: '8px 10px', borderRadius: 8, border: '1px solid #cbd5e1', background: '#fff' }}
+                            >
+                                <option value="">-- Chưa chỉ định cụ thể --</option>
+                                {members.map((m) => (
+                                    <option key={m._id} value={m._id}>
+                                        {m.fullName} {m.studentId ? `(${m.studentId})` : ''}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                        <div>
+                            <label style={{ display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 4 }}>Ban thực hiện</label>
+                            <select
+                                value={taskForm.department}
+                                onChange={(e) => setTaskForm((f) => ({ ...f, department: e.target.value }))}
+                                style={{ width: '100%', padding: '8px 10px', borderRadius: 8, border: '1px solid #cbd5e1', background: '#fff' }}
+                            >
+                                <option value="">-- Dùng chung / Tự do --</option>
+                                {departments.map((d) => (
+                                    <option key={d._id} value={d._id}>{d.name}</option>
+                                ))}
+                            </select>
+                        </div>
+                        <div>
+                            <label style={{ display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 4 }}>Mức độ ưu tiên</label>
+                            <select
+                                value={taskForm.priority}
+                                onChange={(e) => setTaskForm((f) => ({ ...f, priority: e.target.value }))}
+                                style={{ width: '100%', padding: '8px 10px', borderRadius: 8, border: '1px solid #cbd5e1', background: '#fff' }}
+                            >
+                                <option value="low">Thấp</option>
+                                <option value="medium">Trung bình</option>
+                                <option value="high">Ưu tiên cao</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style={{ display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 4 }}>Hạn hoàn thành</label>
+                            <input
+                                type="datetime-local"
+                                value={taskForm.deadline}
+                                onChange={(e) => setTaskForm((f) => ({ ...f, deadline: e.target.value }))}
+                                style={{ width: '100%', padding: '8px 10px', borderRadius: 8, border: '1px solid #cbd5e1' }}
+                            />
+                        </div>
+                        <div>
+                            <label style={{ display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 4 }}>Ghi chú chi tiết</label>
+                            <input
+                                type="text"
+                                placeholder="Hướng dẫn hoặc vật dụng kèm theo..."
+                                value={taskForm.description}
+                                onChange={(e) => setTaskForm((f) => ({ ...f, description: e.target.value }))}
+                                style={{ width: '100%', padding: '8px 10px', borderRadius: 8, border: '1px solid #cbd5e1' }}
+                            />
+                        </div>
+                        <div style={{ gridColumn: '1 / -1', display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+                            <button
+                                type="submit"
+                                disabled={taskSaving}
+                                style={{ padding: '8px 16px', borderRadius: 8, border: 'none', background: '#059669', color: '#fff', fontWeight: 700, cursor: 'pointer' }}
+                            >
+                                {taskSaving ? 'Đang lưu...' : 'Xác nhận giao nhiệm vụ'}
+                            </button>
+                        </div>
+                    </form>
+                )}
+
+                {tasks.length === 0 ? (
+                    <p style={{ color: '#64748b', margin: 0 }}>Chưa có nhiệm vụ nào được phân công cho sự kiện này.</p>
+                ) : (
+                    <div className="table-wrap">
+                        <table className="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Nhiệm vụ</th>
+                                    <th>Phụ trách</th>
+                                    <th>Ưu tiên</th>
+                                    <th>Hạn chót</th>
+                                    <th>Trạng thái</th>
+                                    {isOrganizer && <th>Thao tác</th>}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {tasks.map((task) => {
+                                    const pMeta = TASK_PRIORITY_META[task.priority] || TASK_PRIORITY_META.medium;
+                                    const sMeta = TASK_STATUS_META[task.status] || TASK_STATUS_META.todo;
+                                    const currentUserId = String(user?._id || user?.id || '');
+                                    const assigneeId = String(task.assignee?._id || task.assignee || '');
+                                    const canEditStatus = isOrganizer || (assigneeId && assigneeId === currentUserId);
+                                    return (
+                                        <tr key={task._id}>
+                                            <td>
+                                                <div style={{ fontWeight: 700, color: '#0f172a' }}>{task.title}</div>
+                                                {task.description && (
+                                                    <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>{task.description}</div>
+                                                )}
+                                            </td>
+                                            <td>
+                                                <div>{task.assignee?.fullName || 'Chưa phân công'}</div>
+                                                {task.department?.name && (
+                                                    <div style={{ fontSize: 12, color: '#475569' }}>{task.department.name}</div>
+                                                )}
+                                            </td>
+                                            <td>
+                                                <span style={{ padding: '2px 8px', borderRadius: 99, fontSize: 12, fontWeight: 700, background: pMeta.bg, color: pMeta.color }}>
+                                                    {pMeta.label}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                {task.deadline ? new Date(task.deadline).toLocaleString('vi-VN') : '—'}
+                                            </td>
+                                            <td>
+                                                {canEditStatus ? (
+                                                    <select
+                                                        value={task.status}
+                                                        onChange={(e) => handleUpdateTaskStatus(task._id, e.target.value)}
+                                                        style={{ padding: '5px 8px', borderRadius: 8, border: '1px solid #cbd5e1', fontWeight: 700, background: sMeta.bg, color: sMeta.color }}
+                                                    >
+                                                        <option value="todo">Chờ làm</option>
+                                                        <option value="in_progress">Đang thực hiện</option>
+                                                        <option value="done">Hoàn thành</option>
+                                                    </select>
+                                                ) : (
+                                                    <span style={{ padding: '3px 9px', borderRadius: 99, fontSize: 12, fontWeight: 700, background: sMeta.bg, color: sMeta.color }}>
+                                                        {sMeta.label}
+                                                    </span>
+                                                )}
+                                            </td>
+                                            {isOrganizer && (
+                                                <td>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleDeleteTask(task._id)}
+                                                        title="Xóa nhiệm vụ"
+                                                        style={{ padding: '6px 9px', borderRadius: 8, border: '1px solid rgba(220, 38, 38, 0.25)', background: '#fef2f2', color: '#dc2626', cursor: 'pointer' }}
+                                                    >
+                                                        <Trash2 size={14} />
+                                                    </button>
+                                                </td>
+                                            )}
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                    </div>
+                )}
+            </section>
         </div>
     );
 }

@@ -17,3 +17,9 @@ export const issueCertificateAPI = async (memberId) => {
     const response = await api.post(`/certificates/issue/${memberId}`);
     return response.data;
 };
+
+// Admin: Cap hang loat cho tat ca thành viên du dieu kien
+export const issueBatchCertificatesAPI = async () => {
+    const response = await api.post('/certificates/issue-batch');
+    return response.data;
+};

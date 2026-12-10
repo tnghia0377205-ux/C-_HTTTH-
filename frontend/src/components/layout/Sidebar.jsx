@@ -11,6 +11,7 @@ import {
     QrCode,
     Award,
     Newspaper,
+    Wallet,
     Settings,
     HeartHandshake,
     LogOut
@@ -107,6 +108,13 @@ export default function Sidebar() {
                     <Newspaper size={17} strokeWidth={1.75} />
                     <span>Cộng đồng và Tin tức</span>
                 </NavLink>
+
+                {isOrganizer && (
+                    <NavLink to="/finance">
+                        <Wallet size={17} strokeWidth={1.75} />
+                        <span>Tài chính và Quỹ CLB</span>
+                    </NavLink>
+                )}
 
                 <NavLink to="/settings">
                     <Settings size={17} strokeWidth={1.75} />
