@@ -66,16 +66,15 @@ export default function PendingMembers() {
     };
 
     return (
-        <div className="pending-page">
-            <div className="pending-header">
-                <div>
-                    <h1>Duyệt thành viên chờ kích hoạt</h1>
-                    <p>Phê duyệt tài khoản đăng ký mới và tự động gửi email thông báo trúng tuyển</p>
+        <div className="dashboard-content" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <section className="panel" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+                <div style={{ fontSize: 14, color: '#475569' }}>
+                    Đang chờ xét duyệt: <strong style={{ color: '#0f172a' }}>{members.length}</strong> tài khoản
                 </div>
-                <button className="btn-refresh" onClick={loadMembers} disabled={loading}>
+                <button type="button" className="btn-refresh" onClick={loadMembers} disabled={loading}>
                     Làm mới
                 </button>
-            </div>
+            </section>
 
             {message && <div className="pending-alert success">{message}</div>}
             {error && <div className="pending-alert error">{error}</div>}

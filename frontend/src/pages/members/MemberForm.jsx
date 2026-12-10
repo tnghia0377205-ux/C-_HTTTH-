@@ -165,7 +165,7 @@ export default function MemberForm() {
                     <div className="member-form-group">
                         <label>Ban / Nhóm chuyên môn</label>
                         <select name="department" value={form.department} onChange={handleChange}>
-                            <option value="">-- Chưa phân Ban --</option>
+                            <option value="">Chưa phân Ban</option>
                             {departments.map((d) => (
                                 <option key={d._id} value={d._id}>{d.name} ({d.code})</option>
                             ))}

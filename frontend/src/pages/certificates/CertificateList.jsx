@@ -128,23 +128,14 @@ const CertificateList = () => {
 
         return (
             <div className="certificate-page">
-                <div style={{ marginBottom: '24px' }}>
-                    <h2 style={{ margin: 0, color: '#1e293b' }}>
-                        Quản lý chứng nhận
-                    </h2>
-                    <p style={{ color: '#64748b', marginTop: '8px' }}>
-                        Theo dõi kết quả tham gia và cấp chứng nhận cho thành viên CLB.
-                    </p>
-                </div>
-
                 {error && (
-                    <div style={{ color: '#dc2626', marginBottom: '16px' }}>
+                    <div className="pending-alert error" style={{ marginBottom: '16px' }}>
                         {error}
                     </div>
                 )}
 
                 {message && (
-                    <div style={{ color: '#15803d', marginBottom: '16px' }}>
+                    <div className="pending-alert success" style={{ marginBottom: '16px' }}>
                         {message}
                     </div>
                 )}
@@ -375,14 +366,8 @@ const CertificateList = () => {
 
     return (
         <div className="certificate-page">
-            <h2 style={{ color: '#0f172a' }}>Chứng nhận của tôi</h2>
-            <p style={{ color: '#64748b' }}>
-                Theo dõi kết quả tham gia các hoạt động của CLB.
-            </p>
-
             <div style={{
                 ...cardStyle,
-                marginTop: '20px',
                 maxWidth: '650px'
             }}>
                 <h3>Kết quả tham gia</h3>

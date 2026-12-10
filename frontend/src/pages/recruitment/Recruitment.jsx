@@ -64,25 +64,20 @@ export default function Recruitment() {
     return (
         <div className="dashboard-content" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
             <section className="panel" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-                <div>
-                    <h2 style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <UserPlus size={22} color="#087f8c" /> Quản lý Tuyển Thành viên &amp; Cộng tác viên
-                    </h2>
-                    <p style={{ color: '#64748b', marginTop: 4 }}>
-                        Tiếp nhận đơn đăng ký từ sinh viên ngoài CLB, hẹn phỏng vấn và tự động cấp tài khoản khi trúng tuyển
-                    </p>
+                <div style={{ fontSize: 14, color: '#475569' }}>
+                    Hiển thị <strong style={{ color: '#0f172a' }}>{applications.length}</strong> hồ sơ ứng tuyển
                 </div>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                     <input
-                        placeholder="Tìm theo tên, email, mã SV..."
+                        placeholder="Tìm theo tên, email, mã SV"
                         value={keyword}
                         onChange={(e) => setKeyword(e.target.value)}
-                        style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid #cbd5e1' }}
+                        style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(15, 23, 42, 0.14)' }}
                     />
                     <select
                         value={status}
                         onChange={(e) => setStatus(e.target.value)}
-                        style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid #cbd5e1' }}
+                        style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(15, 23, 42, 0.14)' }}
                     >
                         <option value="">Tất cả trạng thái</option>
                         <option value="pending">Chờ xét duyệt</option>
@@ -91,8 +86,9 @@ export default function Recruitment() {
                         <option value="rejected">Từ chối</option>
                     </select>
                     <button
+                        type="button"
+                        className="btn-approve"
                         onClick={loadData}
-                        style={{ padding: '8px 14px', borderRadius: 8, border: 'none', background: '#087bd4', color: '#fff', display: 'inline-flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}
                     >
                         <Search size={15} /> Lọc
                     </button>

@@ -210,20 +210,6 @@ function PostList() {
 
     return (
         <div className="posts-page">
-            <div className="posts-header">
-                <div>
-                    <span className="posts-eyebrow">DẤU CHÂN TÌNH NGUYỆN</span>
-                    <h1>Bảng tin hoạt động</h1>
-                    <p>Cập nhật những tin tức và khoảnh khắc của câu lạc bộ.</p>
-                </div>
-
-                {(isAdmin || isOrganizer) && (
-                    <button className="post-create-btn" onClick={openCreateForm}>
-                        + Đăng bài viết
-                    </button>
-                )}
-            </div>
-
             <div className="posts-toolbar">
                 <input
                     type="text"
@@ -232,6 +218,11 @@ function PostList() {
                     onChange={event => setSearch(event.target.value)}
                 />
                 <span>{filteredPosts.length} bài viết</span>
+                {(isAdmin || isOrganizer) && (
+                    <button className="post-create-btn" onClick={openCreateForm}>
+                        Đăng bài viết
+                    </button>
+                )}
             </div>
 
             {showForm && (isAdmin || isOrganizer) && (

@@ -59,13 +59,6 @@ export default function MyQR() {
 
     return (
         <div className="myqr-page">
-            <div className="myqr-header">
-                <div>
-                    <h1>Mã QR của tôi</h1>
-                    <p>Mã QR định danh thành viên của CLB</p>
-                </div>
-            </div>
-
             <div className="myqr-card">
                 <div className="myqr-card-heading">
                     <div className="myqr-avatar">

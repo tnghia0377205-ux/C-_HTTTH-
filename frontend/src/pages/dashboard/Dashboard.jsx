@@ -19,7 +19,6 @@ import {
     Award,
     Building2,
     UserPlus,
-    HeartHandshake,
     Clock
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext.jsx';
@@ -29,7 +28,7 @@ import StatCard from '../../components/dashboard/StatCard.jsx';
 const PIE_COLORS = ['#0f62c9', '#0d7a82', '#10b981', '#d97706', '#3b82f6', '#94a3b8'];
 
 export default function Dashboard() {
-    const { isAdmin, isOrganizer } = useAuth();
+    const { user, isAdmin, isOrganizer } = useAuth();
     const navigate = useNavigate();
 
     const [data, setData] = useState(null);
@@ -70,13 +69,47 @@ export default function Dashboard() {
         <div className="dashboard-content" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
             <section className="welcome-banner">
                 <div>
-                    <h1>Dấu Chân Tình Nguyện</h1>
+                    <h1>Xin chào, {user?.fullName || 'thành viên CLB'}</h1>
                     <p>
                         Kết nối yêu thương — Lan tỏa hành động — Cống hiến cộng đồng
                     </p>
                 </div>
-                <div className="welcome-icon" aria-hidden="true">
-                    <HeartHandshake size={26} strokeWidth={1.75} />
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                    {isOrganizer ? (
+                        <>
+                            <button
+                                type="button"
+                                onClick={() => navigate('/activities')}
+                                style={{ padding: '9px 15px', borderRadius: 10, border: 'none', background: '#ffffff', color: '#0b1628', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}
+                            >
+                                Quản lý hoạt động
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => navigate('/attendance')}
+                                style={{ padding: '9px 15px', borderRadius: 10, border: '1px solid rgba(255,255,255,0.35)', background: 'rgba(255,255,255,0.1)', color: '#ffffff', fontWeight: 600, fontSize: 13, cursor: 'pointer' }}
+                            >
+                                Quét QR điểm danh
+                            </button>
+                        </>
+                    ) : (
+                        <>
+                            <button
+                                type="button"
+                                onClick={() => navigate('/activities')}
+                                style={{ padding: '9px 15px', borderRadius: 10, border: 'none', background: '#ffffff', color: '#0b1628', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}
+                            >
+                                Khám phá sự kiện
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => navigate('/my-qr')}
+                                style={{ padding: '9px 15px', borderRadius: 10, border: '1px solid rgba(255,255,255,0.35)', background: 'rgba(255,255,255,0.1)', color: '#ffffff', fontWeight: 600, fontSize: 13, cursor: 'pointer' }}
+                            >
+                                Mã QR của tôi
+                            </button>
+                        </>
+                    )}
                 </div>
             </section>
 

@@ -121,25 +121,20 @@ export default function DepartmentList() {
     return (
         <div className="dashboard-content" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
             <section className="panel" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-                <div>
-                    <h2 style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <Building2 size={22} color="#087bd4" /> Quản lý Ban / Nhóm Cộng đồng
-                    </h2>
-                    <p style={{ color: '#64748b', marginTop: 4 }}>
-                        Tổ chức cơ cấu Ban chuyên môn, phân công Trưởng ban / Phó ban và điều phối thành viên
-                    </p>
+                <div style={{ fontSize: 14, color: '#475569' }}>
+                    Hiện có <strong style={{ color: '#0f172a' }}>{departments.length}</strong> Ban chuyên môn và <strong style={{ color: '#0f172a' }}>{members.length}</strong> thành viên đang hoạt động
                 </div>
                 {isAdmin && (
                     <button
-                        className="logout-button"
-                        style={{ width: 'auto', padding: '10px 16px', background: '#087bd4', color: '#fff', display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                        type="button"
+                        className="btn-approve"
                         onClick={() => {
                             setEditing(null);
-                            setForm({ name: '', code: '', description: '', color: '#087bd4', leader: '', deputyLeader: '' });
+                            setForm({ name: '', code: '', description: '', color: '#0f62c9', leader: '', deputyLeader: '' });
                             setShowForm(true);
                         }}
                     >
-                        <Plus size={16} /> Thêm Ban / Nhóm
+                        <Plus size={16} /> Thêm Ban chuyên môn
                     </button>
                 )}
             </section>
@@ -184,7 +179,7 @@ export default function DepartmentList() {
                             onChange={(e) => setForm({ ...form, leader: e.target.value })}
                             style={{ padding: 10, borderRadius: 8, border: '1px solid #cbd5e1' }}
                         >
-                            <option value="">-- Chọn Trưởng ban (tự đồng bộ quyền) --</option>
+                            <option value="">Chọn Trưởng ban (tự đồng bộ quyền)</option>
                             {members.filter((m) => m.status === 'active').map((m) => (
                                 <option key={m._id} value={m._id}>{m.fullName} ({m.email})</option>
                             ))}
@@ -194,7 +189,7 @@ export default function DepartmentList() {
                             onChange={(e) => setForm({ ...form, deputyLeader: e.target.value })}
                             style={{ padding: 10, borderRadius: 8, border: '1px solid #cbd5e1' }}
                         >
-                            <option value="">-- Chọn Phó ban (không bắt buộc) --</option>
+                            <option value="">Chọn Phó ban (không bắt buộc)</option>
                             {members.filter((m) => m.status === 'active' && m._id !== form.leader).map((m) => (
                                 <option key={m._id} value={m._id}>{m.fullName} ({m.email})</option>
                             ))}

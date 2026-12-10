@@ -108,16 +108,9 @@ export default function Login() {
 
                 <section className="login-form-section">
                     <div className="login-form-card">
-                        <div className="form-welcome">
-                            <div className="form-icon">
-                                <Heart size={25} />
-                            </div>
-                            <span>CHÀO MỪNG BẠN TRỞ LẠI</span>
-                        </div>
-
                         <h2>Đăng nhập</h2>
                         <p className="form-description">
-                            Đăng nhập để tiếp tục sử dụng hệ thống quản lý CLB.
+                            Sử dụng tài khoản thành viên CLB để truy cập hệ thống.
                         </p>
 
                         {error && (
@@ -175,7 +168,7 @@ export default function Login() {
                                 className="modern-login-button"
                                 disabled={loading}
                             >
-                                {loading ? 'ĐANG ĐĂNG NHẬP...' : 'ĐĂNG NHẬP HỆ THỐNG'}
+                                {loading ? 'ĐANG ĐĂNG NHẬP...' : 'ĐĂNG NHẬP'}
                                 {!loading && <ArrowRight size={19} />}
                             </button>
                         </form>
@@ -206,10 +199,6 @@ export default function Login() {
                         <div className="login-security">
                             <Lock size={15} />
                             Thông tin của bạn được bảo vệ an toàn
-                        </div>
-
-                        <div className="login-form-footer">
-                            Làm Vì Đam Mê - Sống Vì Lý Tưởng
                         </div>
                     </div>
                 </section>

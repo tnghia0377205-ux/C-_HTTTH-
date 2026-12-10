@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Bell, CheckCheck, User } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Bell, CheckCheck, Settings as SettingsIcon } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext.jsx';
 import {
     getNotificationsAPI,
@@ -8,13 +8,117 @@ import {
     markAllNotificationsReadAPI
 } from '../../services/dashboardService.js';
 
+const getPageMeta = (pathname, { isAdmin, isOrganizer }) => {
+    if (pathname === '/') {
+        return {
+            title: 'Tổng quan điều hành',
+            subtitle: 'Theo dõi chỉ số thành viên, hoạt động và kết quả tham gia'
+        };
+    }
+    if (pathname.startsWith('/departments')) {
+        return {
+            title: 'Ban chuyên môn',
+            subtitle: 'Cơ cấu tổ chức, phân công Ban chủ nhiệm và điều phối thành viên'
+        };
+    }
+    if (pathname === '/members/pending') {
+        return {
+            title: 'Phê duyệt thành viên',
+            subtitle: 'Xét duyệt tài khoản đăng ký mới chờ kích hoạt'
+        };
+    }
+    if (pathname === '/members/create') {
+        return {
+            title: 'Thêm thành viên mới',
+            subtitle: 'Tạo tài khoản và phân bổ vào Ban chuyên môn'
+        };
+    }
+    if (pathname.startsWith('/members/edit/')) {
+        return {
+            title: 'Cập nhật hồ sơ thành viên',
+            subtitle: 'Chỉnh sửa thông tin cá nhân, chức vụ và trạng thái tài khoản'
+        };
+    }
+    if (pathname.startsWith('/members/')) {
+        return {
+            title: 'Hồ sơ thành viên',
+            subtitle: 'Chi tiết thông tin, điểm rèn luyện, mã QR và lịch sử tham gia'
+        };
+    }
+    if (pathname.startsWith('/members')) {
+        return {
+            title: 'Quản lý thành viên',
+            subtitle: 'Tra cứu, lọc theo Ban và cập nhật trạng thái tài khoản CLB'
+        };
+    }
+    if (pathname.startsWith('/recruitment')) {
+        return {
+            title: 'Tuyển thành viên và CTV',
+            subtitle: 'Tiếp nhận hồ sơ ứng tuyển, hẹn phỏng vấn và kích hoạt tài khoản'
+        };
+    }
+    if (pathname.startsWith('/activities/')) {
+        return {
+            title: 'Chi tiết hoạt động',
+            subtitle: 'Thông tin chương trình, danh sách đăng ký và đối chiếu điểm danh'
+        };
+    }
+    if (pathname.startsWith('/activities')) {
+        return {
+            title: 'Hoạt động và Sự kiện',
+            subtitle: isOrganizer
+                ? 'Tạo, điều phối lịch trình và theo dõi điểm danh các chương trình'
+                : 'Khám phá và đăng ký tham gia các chiến dịch thiện nguyện của CLB'
+        };
+    }
+    if (pathname.startsWith('/attendance')) {
+        return {
+            title: 'Điểm danh sự kiện',
+            subtitle: 'Quét mã QR thành viên, kiểm soát tham gia và xuất báo cáo Excel'
+        };
+    }
+    if (pathname.startsWith('/my-qr')) {
+        return {
+            title: 'Mã QR cá nhân',
+            subtitle: 'Sử dụng mã định danh để check-in nhanh tại các hoạt động'
+        };
+    }
+    if (pathname.startsWith('/certificates')) {
+        return {
+            title: isAdmin ? 'Quản lý chứng nhận' : 'Chứng nhận của tôi',
+            subtitle: isAdmin
+                ? 'Theo dõi tỷ lệ tham gia và cấp chứng nhận hoàn thành cho thành viên'
+                : 'Theo dõi điều kiện xét duyệt và tải giấy chứng nhận tham gia'
+        };
+    }
+    if (pathname.startsWith('/posts')) {
+        return {
+            title: 'Cộng đồng và Tin tức',
+            subtitle: 'Cập nhật thông báo, bài viết và khoảnh khắc hoạt động của CLB'
+        };
+    }
+    if (pathname.startsWith('/settings')) {
+        return {
+            title: 'Hồ sơ và Cài đặt',
+            subtitle: 'Quản lý thông tin cá nhân, bảo mật tài khoản và nhật ký hệ thống'
+        };
+    }
+    return {
+        title: 'Dấu Chân Tình Nguyện',
+        subtitle: 'Hệ thống quản lý câu lạc bộ sinh viên'
+    };
+};
+
 export default function Header() {
-    const { user } = useAuth();
+    const { isAdmin, isOrganizer } = useAuth();
+    const { pathname } = useLocation();
     const navigate = useNavigate();
     const [open, setOpen] = useState(false);
     const [notifications, setNotifications] = useState([]);
     const [unreadCount, setUnreadCount] = useState(0);
     const dropdownRef = useRef(null);
+
+    const meta = getPageMeta(pathname, { isAdmin, isOrganizer });
 
     const loadNotifications = async () => {
         try {
@@ -76,14 +180,11 @@ export default function Header() {
     return (
         <header className="top-header" style={{ position: 'relative' }}>
             <div>
-                <h2>Hệ thống quản lý CLB</h2>
-                <p>
-                    Dấu Chân Tình Nguyện
-                    {user?.department?.name ? ` — ${user.department.name}` : ' — Cộng đồng và Sự kiện Sinh viên'}
-                </p>
+                <h2>{meta.title}</h2>
+                <p>{meta.subtitle}</p>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <div ref={dropdownRef} style={{ position: 'relative' }}>
                     <button
                         type="button"
@@ -185,10 +286,10 @@ export default function Header() {
                     type="button"
                     className="header-user"
                     onClick={() => navigate('/settings')}
-                    title="Hồ sơ và cài đặt"
+                    title="Cài đặt tài khoản"
                 >
-                    <User size={15} strokeWidth={1.85} color="#0f62c9" />
-                    <span>{user?.fullName || 'Tài khoản'}</span>
+                    <SettingsIcon size={15} strokeWidth={1.75} color="#0f62c9" />
+                    <span>Cài đặt</span>
                 </button>
             </div>
         </header>

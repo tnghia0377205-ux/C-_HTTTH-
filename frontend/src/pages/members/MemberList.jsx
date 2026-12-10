@@ -192,22 +192,6 @@ export default function MemberList() {
 
     return (
         <div className="mm-page">
-            <div className="mm-heading">
-                <div>
-                    <div className="mm-eyebrow">QUẢN TRỊ HỆ THỐNG</div>
-                    <h1>Quản lý thành viên</h1>
-                    <p>Theo dõi, quản lý và cập nhật thông tin thành viên câu lạc bộ.</p>
-                </div>
-
-                <button
-                    className="mm-add-button"
-                    onClick={() => navigate('/members/create')}
-                >
-                    <Plus size={19} />
-                    Thêm thành viên
-                </button>
-            </div>
-
             <div className="mm-stats">
                 {stats.map((item) => {
                     const Icon = item.icon;
@@ -231,12 +215,16 @@ export default function MemberList() {
                 <div className="mm-content-heading">
                     <div>
                         <h2>Danh sách thành viên</h2>
-                        <p>Tìm kiếm và quản lý tài khoản trong câu lạc bộ</p>
+                        <p>{members.length} kết quả phù hợp</p>
                     </div>
 
-                    <div className="mm-total">
-                        {members.length} kết quả
-                    </div>
+                    <button
+                        className="mm-add-button"
+                        onClick={() => navigate('/members/create')}
+                    >
+                        <Plus size={18} />
+                        Thêm thành viên
+                    </button>
                 </div>
 
                 <div className="mm-toolbar">

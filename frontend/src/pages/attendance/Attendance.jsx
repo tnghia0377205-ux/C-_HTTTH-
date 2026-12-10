@@ -375,13 +375,6 @@ export default function Attendance() {
 
     return (
         <div style={styles.page}>
-            <div style={styles.header}>
-                <h1 style={styles.title}>Điểm danh hoạt động</h1>
-                <p style={styles.subtitle}>
-                    Sử dụng camera máy tính để quét mã QR thành viên.
-                </p>
-            </div>
-
             <div style={styles.card}>
                 <h3 style={{ marginTop: 0 }}>Chọn hoạt động</h3>
 
@@ -395,7 +388,7 @@ export default function Attendance() {
                     }}
                     disabled={scanning}
                 >
-                    <option value="">-- Chọn hoạt động cần điểm danh --</option>
+                    <option value="">Chọn hoạt động cần điểm danh</option>
                     {activities.map((activity) => (
                         <option key={activity._id} value={activity._id}>
                             {activity.title}

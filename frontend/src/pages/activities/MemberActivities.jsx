@@ -152,25 +152,6 @@ const MemberActivities = () => {
 
     return (
         <div className="member-activities-page">
-            <div className="member-activities-header">
-                <div>
-                    <span className="member-activities-eyebrow">
-                        Hoạt động Câu lạc bộ
-                    </span>
-                    <h1>Hoạt động và Sự kiện</h1>
-                    <p>Khám phá và đăng ký tham gia các chiến dịch thiện nguyện của CLB</p>
-                </div>
-
-                <button
-                    className="member-refresh-btn"
-                    onClick={loadData}
-                    disabled={loading}
-                >
-                    <RefreshCw size={17} />
-                    Làm mới
-                </button>
-            </div>
-
             <div className="member-activity-stats">
                 <div className="member-activity-stat">
                     <span>Tổng hoạt động</span>
@@ -212,6 +193,14 @@ const MemberActivities = () => {
                     />
                 </div>
                 <span>{filteredActivities.length} hoạt động</span>
+                <button
+                    className="member-refresh-btn"
+                    onClick={loadData}
+                    disabled={loading}
+                >
+                    <RefreshCw size={16} />
+                    Làm mới
+                </button>
             </div>
 
             {loading ? (

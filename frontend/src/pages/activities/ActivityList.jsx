@@ -237,19 +237,6 @@ function ActivityList() {
 
     return (
         <div className="activity-page">
-            <div className="activity-heading">
-                <div>
-                    <span className="activity-eyebrow">QUẢN LÝ CÂU LẠC BỘ</span>
-                    <h1>Quản lý hoạt động</h1>
-                    <p>Tạo và quản lý các chương trình, sự kiện của câu lạc bộ.</p>
-                </div>
-
-                <button className="activity-primary-btn" onClick={openCreateForm}>
-                    <Plus size={19} />
-                    Tạo hoạt động
-                </button>
-            </div>
-
             <div className="activity-summary">
                 <div className="activity-summary-card">
                     <span>Tổng hoạt động</span>
@@ -285,6 +272,10 @@ function ActivityList() {
                 <button className="activity-refresh-btn" onClick={loadActivities} title="Tải lại">
                     <RefreshCw size={18} />
                     Làm mới
+                </button>
+                <button className="activity-primary-btn" onClick={openCreateForm}>
+                    <Plus size={18} />
+                    Tạo hoạt động
                 </button>
             </div>
 
