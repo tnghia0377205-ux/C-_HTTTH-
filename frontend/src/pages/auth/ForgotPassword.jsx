@@ -20,10 +20,10 @@ export default function ForgotPassword() {
         try {
             setLoading(true);
             const res = await forgotPasswordAPI(email.trim());
-            setMessage(res.message || 'Đã gửi mã OTP tới email của bạn.');
+            setMessage(res.message || 'Mã OTP được gửi thành công.');
             setStep(2);
         } catch (err) {
-            setError(err.response?.data?.message || 'Không thể gửi mã OTP.');
+            setError(err.response?.data?.message || 'Email không tồn tại, email này chưa đăng ký tài khoản.');
         } finally {
             setLoading(false);
         }

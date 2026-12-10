@@ -224,8 +224,10 @@ export const forgotPassword = async (req, res) => {
 
         const user = await User.findOne({ email });
         if (!user) {
-            // Tra thong bao chung de tranh lo thong tin tai khoan
-            return res.json({ success: true, message: 'Nếu email tồn tại trong hệ thống, mã OTP khôi phục đã được gửi.' });
+            return res.status(404).json({
+                success: false,
+                message: 'Email không tồn tại, email này chưa đăng ký tài khoản.'
+            });
         }
 
         const otpCode = String(crypto.randomInt(100000, 1000000));
@@ -254,7 +256,7 @@ export const forgotPassword = async (req, res) => {
             success: true,
             emailSent,
             message: emailSent
-                ? 'Mã OTP 6 chữ số đã được gửi tới email của bạn (hiệu lực 10 phút).'
+                ? 'Mã OTP được gửi thành công.'
                 : 'Hệ thống chưa cấu hình SMTP để gửi email OTP. Vui lòng liên hệ Ban Chủ nhiệm đặt lại mật khẩu.'
         });
     } catch (error) {
