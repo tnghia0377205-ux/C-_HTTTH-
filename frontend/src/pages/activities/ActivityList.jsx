@@ -12,6 +12,7 @@ import {
     deleteActivityAPI
 } from '../../services/clubActivityService';
 import { getDepartmentsAPI } from '../../services/departmentService';
+import { useAuth } from '../../contexts/AuthContext.jsx';
 
 import './ActivityManagement.css';
 
@@ -67,6 +68,7 @@ const statusInfo = {
 
 function ActivityList() {
     const navigate = useNavigate();
+    const { isAdmin } = useAuth();
     const [activities, setActivities] = useState([]);
     const [departments, setDepartments] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -502,9 +504,11 @@ function ActivityList() {
                                     <button onClick={() => openEditForm(activity)}>
                                         <Pencil size={16} /> Chỉnh sửa
                                     </button>
-                                    <button className="delete" onClick={() => handleDelete(activity)}>
-                                        <Trash2 size={16} /> Xóa
-                                    </button>
+                                    {isAdmin && (
+                                        <button className="delete" onClick={() => handleDelete(activity)}>
+                                            <Trash2 size={16} /> Xóa
+                                        </button>
+                                    )}
                                 </div>
                             </article>
                         );

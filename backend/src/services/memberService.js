@@ -62,7 +62,7 @@ export const syncMemberDepartmentLeadership = async ({ user, prevDepartmentId = 
             if (dept) {
                 if (dept.leader && String(dept.leader) !== String(userId)) {
                     await User.updateOne(
-                        { _id: dept.leader, clubPosition: 'Trưởng ban' },
+                        { _id: dept.leader, clubPosition: 'Trưởng ban', role: { $ne: 'admin' } },
                         { $set: { clubPosition: 'Thành viên chính thức', role: 'member' } }
                     );
                 }
@@ -79,7 +79,7 @@ export const syncMemberDepartmentLeadership = async ({ user, prevDepartmentId = 
             if (dept) {
                 if (dept.deputyLeader && String(dept.deputyLeader) !== String(userId)) {
                     await User.updateOne(
-                        { _id: dept.deputyLeader, clubPosition: 'Phó ban' },
+                        { _id: dept.deputyLeader, clubPosition: 'Phó ban', role: { $ne: 'admin' } },
                         { $set: { clubPosition: 'Thành viên chính thức' } }
                     );
                 }

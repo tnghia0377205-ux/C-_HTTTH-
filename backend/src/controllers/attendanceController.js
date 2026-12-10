@@ -70,7 +70,6 @@ export const scanAttendance = async (req, res) => {
 
         const member = await User.findOne({
             qrCode: String(qrCode).trim(),
-            role: { $in: ['member', 'board_leader'] },
             status: 'active'
         }).select('_id fullName email studentId qrCode');
 

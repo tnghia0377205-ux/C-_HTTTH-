@@ -19,10 +19,12 @@ import {
     getMemberByIdAPI,
     getMemberQRAPI
 } from '../../services/memberService.js';
+import { useAuth } from '../../contexts/AuthContext.jsx';
 
 export default function MemberDetail() {
     const { id } = useParams();
     const navigate = useNavigate();
+    const { isAdmin } = useAuth();
 
     const [detail, setDetail] = useState(null);
     const [qrData, setQrData] = useState(null);
@@ -167,9 +169,11 @@ export default function MemberDetail() {
                     ) : null}
                 </div>
 
-                <button className="member-add-button" onClick={() => navigate(`/members/edit/${member._id}`)}>
-                    Cập nhật thông tin &amp; Ban
-                </button>
+                {isAdmin && (
+                    <button className="member-add-button" onClick={() => navigate(`/members/edit/${member._id}`)}>
+                        Cập nhật thông tin &amp; Ban
+                    </button>
+                )}
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 18 }}>

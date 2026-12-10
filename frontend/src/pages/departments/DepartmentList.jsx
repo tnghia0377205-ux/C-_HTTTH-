@@ -16,7 +16,7 @@ const POSITIONS = ['Ban Chủ nhiệm', 'Trưởng ban', 'Phó ban', 'Thành vi�
 
 export default function DepartmentList() {
     const navigate = useNavigate();
-    const { isAdmin, isOrganizer } = useAuth();
+    const { user, isAdmin, isOrganizer } = useAuth();
     const [departments, setDepartments] = useState([]);
     const [members, setMembers] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -288,7 +288,7 @@ export default function DepartmentList() {
                         </button>
                     </div>
 
-                    {isOrganizer && (
+                    {(isAdmin || (isOrganizer && String(user?.department?._id || user?.department) === String(selectedDept._id))) && (
                         <form onSubmit={handleAssign} style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginBottom: 16, padding: 12, background: '#f8fafc', borderRadius: 10 }}>
                             <select
                                 value={assignMemberId}
@@ -296,7 +296,7 @@ export default function DepartmentList() {
                                 required
                                 style={{ flex: 2, minWidth: 200, padding: 9, borderRadius: 8, border: '1px solid #cbd5e1' }}
                             >
-                                <option value="">-- Chọn thành viên để gán vào Ban --</option>
+                                <option value="">Chọn thành viên để gán vào Ban</option>
                                 {members.map((m) => (
                                     <option key={m._id} value={m._id}>
                                         {m.fullName} ({m.email})
@@ -308,17 +308,21 @@ export default function DepartmentList() {
                                 onChange={(e) => setAssignPosition(e.target.value)}
                                 style={{ flex: 1, minWidth: 160, padding: 9, borderRadius: 8, border: '1px solid #cbd5e1' }}
                             >
-                                {POSITIONS.map((p) => <option key={p} value={p}>{p}</option>)}
+                                {(isAdmin ? POSITIONS : POSITIONS.filter((p) => !['Ban Chủ nhiệm', 'Trưởng ban'].includes(p))).map((p) => (
+                                    <option key={p} value={p}>{p}</option>
+                                ))}
                             </select>
-                            <select
-                                value={assignRole}
-                                onChange={(e) => setAssignRole(e.target.value)}
-                                style={{ minWidth: 150, padding: 9, borderRadius: 8, border: '1px solid #cbd5e1' }}
-                            >
-                                <option value="member">Quyền Thành viên</option>
-                                <option value="board_leader">Quyền Trưởng ban</option>
-                            </select>
-                            <button type="submit" style={{ padding: '9px 16px', borderRadius: 8, border: 'none', background: '#087f8c', color: '#fff', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
+                            {isAdmin && (
+                                <select
+                                    value={assignRole}
+                                    onChange={(e) => setAssignRole(e.target.value)}
+                                    style={{ minWidth: 150, padding: 9, borderRadius: 8, border: '1px solid #cbd5e1' }}
+                                >
+                                    <option value="member">Quyền Thành viên</option>
+                                    <option value="board_leader">Quyền Trưởng ban</option>
+                                </select>
+                            )}
+                            <button type="submit" style={{ padding: '9px 16px', borderRadius: 8, border: 'none', background: '#0d7a82', color: '#fff', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
                                 <UserPlus size={15} /> Gán vào Ban
                             </button>
                         </form>
@@ -342,13 +346,17 @@ export default function DepartmentList() {
                                     {deptMembers.map((m) => (
                                         <tr key={m._id}>
                                             <td>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => navigate(`/members/${m._id}`)}
-                                                    style={{ background: 'none', border: 'none', padding: 0, color: '#087bd4', fontWeight: 700, cursor: 'pointer', textAlign: 'left' }}
-                                                >
-                                                    {m.fullName}
-                                                </button>
+                                                {isOrganizer ? (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => navigate(`/members/${m._id}`)}
+                                                        style={{ background: 'none', border: 'none', padding: 0, color: '#0f62c9', fontWeight: 700, cursor: 'pointer', textAlign: 'left' }}
+                                                    >
+                                                        {m.fullName}
+                                                    </button>
+                                                ) : (
+                                                    <strong>{m.fullName}</strong>
+                                                )}
                                             </td>
                                             <td>{m.email}</td>
                                             <td>{m.studentId || '--'} {m.faculty ? `· ${m.faculty}` : ''}</td>

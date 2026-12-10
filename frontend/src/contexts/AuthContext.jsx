@@ -32,6 +32,12 @@ export const AuthProvider = ({ children }) => {
 
     useEffect(() => {
         refreshUser();
+        const onUnauthorized = () => {
+            setUser(null);
+            setLoading(false);
+        };
+        window.addEventListener('clb:unauthorized', onUnauthorized);
+        return () => window.removeEventListener('clb:unauthorized', onUnauthorized);
     }, []);
 
     const login = async (email, password) => {

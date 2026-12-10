@@ -11,13 +11,13 @@ const syncDepartmentAssignedLeaders = async (dept, prevLeaderId = null, prevDepu
 
     if (prevLeaderId && String(prevLeaderId) !== nextLeaderId) {
         await User.updateOne(
-            { _id: prevLeaderId, department: deptId, clubPosition: 'Trưởng ban' },
+            { _id: prevLeaderId, department: deptId, clubPosition: 'Trưởng ban', role: { $ne: 'admin' } },
             { $set: { clubPosition: 'Thành viên chính thức', role: 'member' } }
         );
     }
     if (prevDeputyId && String(prevDeputyId) !== nextDeputyId) {
         await User.updateOne(
-            { _id: prevDeputyId, department: deptId, clubPosition: 'Phó ban' },
+            { _id: prevDeputyId, department: deptId, clubPosition: 'Phó ban', role: { $ne: 'admin' } },
             { $set: { clubPosition: 'Thành viên chính thức' } }
         );
     }
@@ -26,15 +26,21 @@ const syncDepartmentAssignedLeaders = async (dept, prevLeaderId = null, prevDepu
         const leaderUser = await User.findById(nextLeaderId);
         if (leaderUser) {
             leaderUser.department = deptId;
-            leaderUser.clubPosition = 'Trưởng ban';
-            if (leaderUser.role === 'member') leaderUser.role = 'board_leader';
+            if (leaderUser.role !== 'admin') {
+                leaderUser.clubPosition = 'Trưởng ban';
+                if (leaderUser.role === 'member') leaderUser.role = 'board_leader';
+            }
             await leaderUser.save();
         }
     }
     if (nextDeputyId && nextDeputyId !== nextLeaderId) {
         await User.updateOne(
-            { _id: nextDeputyId },
+            { _id: nextDeputyId, role: { $ne: 'admin' } },
             { $set: { department: deptId, clubPosition: 'Phó ban' } }
+        );
+        await User.updateOne(
+            { _id: nextDeputyId, role: 'admin' },
+            { $set: { department: deptId } }
         );
     }
 };
@@ -175,10 +181,16 @@ export const deleteDepartment = async (req, res) => {
             return res.status(404).json({ success: false, message: 'Không tìm thấy Ban / Nhóm.' });
         }
 
-        await User.updateMany(
-            { department: dept._id },
-            { $set: { department: null, clubPosition: 'Thành viên chính thức', role: 'member' } }
-        );
+        await Promise.all([
+            User.updateMany(
+                { department: dept._id, role: 'admin' },
+                { $set: { department: null } }
+            ),
+            User.updateMany(
+                { department: dept._id, role: { $ne: 'admin' } },
+                { $set: { department: null, clubPosition: 'Thành viên chính thức', role: 'member' } }
+            )
+        ]);
 
         await recordAudit({
             req,
@@ -202,18 +214,41 @@ export const assignMemberToDepartment = async (req, res) => {
             return res.status(404).json({ success: false, message: 'Không tìm thấy Ban / Nhóm.' });
         }
 
+        const isAdmin = req.user.role === 'admin';
+        if (!isAdmin && String(req.user.department) !== String(dept._id)) {
+            return res.status(403).json({
+                success: false,
+                message: 'Trưởng ban chỉ có quyền điều phối thành viên trong Ban mình phụ trách.'
+            });
+        }
+
         const member = await User.findById(memberId);
         if (!member) {
             return res.status(404).json({ success: false, message: 'Không tìm thấy thành viên.' });
+        }
+
+        if (!isAdmin && member.role === 'admin') {
+            return res.status(403).json({
+                success: false,
+                message: 'Không có quyền thay đổi phân công của tài khoản Quản trị viên.'
+            });
         }
 
         const prevDeptId = member.department;
         const prevPosition = member.clubPosition;
 
         member.department = dept._id;
-        member.clubPosition = clubPosition;
-        if (role && ['member', 'board_leader'].includes(role) && member.role !== 'admin') {
-            member.role = role;
+        if (member.role !== 'admin') {
+            if (!isAdmin && ['Ban Chủ nhiệm', 'Trưởng ban'].includes(clubPosition)) {
+                return res.status(403).json({
+                    success: false,
+                    message: 'Chỉ Ban Chủ nhiệm (Quản trị viên) mới có quyền bổ nhiệm chức vụ này.'
+                });
+            }
+            member.clubPosition = clubPosition;
+            if (isAdmin && role && ['member', 'board_leader'].includes(role)) {
+                member.role = role;
+            }
         }
         await member.save();
 

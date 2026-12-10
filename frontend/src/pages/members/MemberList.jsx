@@ -13,6 +13,7 @@ import {
     unlockMemberAPI
 } from '../../services/memberService.js';
 import { getDepartmentsAPI } from '../../services/departmentService.js';
+import { useAuth } from '../../contexts/AuthContext.jsx';
 
 import './MemberManagement.css';
 
@@ -20,6 +21,7 @@ const PAGE_SIZE = 8;
 
 export default function MemberList() {
     const navigate = useNavigate();
+    const { user: currentUser, isAdmin } = useAuth();
 
     const [members, setMembers] = useState([]);
     const [allMembers, setAllMembers] = useState([]);
@@ -218,13 +220,15 @@ export default function MemberList() {
                         <p>{members.length} kết quả phù hợp</p>
                     </div>
 
-                    <button
-                        className="mm-add-button"
-                        onClick={() => navigate('/members/create')}
-                    >
-                        <Plus size={18} />
-                        Thêm thành viên
-                    </button>
+                    {isAdmin && (
+                        <button
+                            className="mm-add-button"
+                            onClick={() => navigate('/members/create')}
+                        >
+                            <Plus size={18} />
+                            Thêm thành viên
+                        </button>
+                    )}
                 </div>
 
                 <div className="mm-toolbar">
@@ -398,45 +402,53 @@ export default function MemberList() {
                                                             <Eye size={17} />
                                                         </button>
 
-                                                        <button
-                                                            className="edit"
-                                                            title="Chỉnh sửa"
-                                                            disabled={busy}
-                                                            onClick={() => navigate(`/members/edit/${member._id}`)}
-                                                        >
-                                                            <Pencil size={17} />
-                                                        </button>
+                                                        {isAdmin && (
+                                                            <>
+                                                                <button
+                                                                    className="edit"
+                                                                    title="Chỉnh sửa"
+                                                                    disabled={busy}
+                                                                    onClick={() => navigate(`/members/edit/${member._id}`)}
+                                                                >
+                                                                    <Pencil size={17} />
+                                                                </button>
 
-                                                        {member.status === 'active' && (
-                                                            <button
-                                                                className="lock"
-                                                                title="Khóa tài khoản"
-                                                                disabled={busy}
-                                                                onClick={() => handleLock(member)}
-                                                            >
-                                                                <Lock size={17} />
-                                                            </button>
+                                                                {String(member._id) !== String(currentUser?.id || currentUser?._id) && (
+                                                                    <>
+                                                                        {member.status === 'active' && (
+                                                                            <button
+                                                                                className="lock"
+                                                                                title="Khóa tài khoản"
+                                                                                disabled={busy}
+                                                                                onClick={() => handleLock(member)}
+                                                                            >
+                                                                                <Lock size={17} />
+                                                                            </button>
+                                                                        )}
+
+                                                                        {member.status === 'locked' && (
+                                                                            <button
+                                                                                className="unlock"
+                                                                                title="Mở khóa tài khoản"
+                                                                                disabled={busy}
+                                                                                onClick={() => handleUnlock(member)}
+                                                                            >
+                                                                                <Unlock size={17} />
+                                                                            </button>
+                                                                        )}
+
+                                                                        <button
+                                                                            className="delete"
+                                                                            title="Xóa thành viên"
+                                                                            disabled={busy}
+                                                                            onClick={() => handleDelete(member)}
+                                                                        >
+                                                                            <Trash2 size={17} />
+                                                                        </button>
+                                                                    </>
+                                                                )}
+                                                            </>
                                                         )}
-
-                                                        {member.status === 'locked' && (
-                                                            <button
-                                                                className="unlock"
-                                                                title="Mở khóa tài khoản"
-                                                                disabled={busy}
-                                                                onClick={() => handleUnlock(member)}
-                                                            >
-                                                                <Unlock size={17} />
-                                                            </button>
-                                                        )}
-
-                                                        <button
-                                                            className="delete"
-                                                            title="Xóa thành viên"
-                                                            disabled={busy}
-                                                            onClick={() => handleDelete(member)}
-                                                        >
-                                                            <Trash2 size={17} />
-                                                        </button>
                                                     </div>
                                                 </td>
                                             </tr>

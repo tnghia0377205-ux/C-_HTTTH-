@@ -14,11 +14,14 @@ import { recordAudit, notifyUsers } from '../services/auditService.js';
 export const getMembers = async (req, res) => {
     try {
         const { keyword = '', status = '', department = '', role = '' } = req.query;
+        const allowedRoles = req.user.role === 'admin'
+            ? ['member', 'board_leader', 'admin']
+            : ['member', 'board_leader'];
 
         const filter = {
-            role: role && ['member', 'board_leader'].includes(role)
+            role: role && allowedRoles.includes(role)
                 ? role
-                : { $in: ['member', 'board_leader'] }
+                : { $in: allowedRoles }
         };
 
         if (status) filter.status = status;
@@ -50,9 +53,13 @@ export const getMembers = async (req, res) => {
 
 export const getMemberById = async (req, res) => {
     try {
+        const allowedRoles = req.user.role === 'admin'
+            ? ['member', 'board_leader', 'admin']
+            : ['member', 'board_leader'];
+
         const member = await User.findOne({
             _id: req.params.id,
-            role: { $in: ['member', 'board_leader'] }
+            role: { $in: allowedRoles }
         })
             .select('-password -resetOtpHash -resetOtpExpires')
             .populate('department', 'name code color')
@@ -133,14 +140,19 @@ export const createMember = async (req, res) => {
         }
 
         const hashedPassword = await bcrypt.hash(password, 10);
+        const normalizedRole = ['member', 'board_leader', 'admin'].includes(role) ? role : 'member';
+        const resolvedPosition = normalizedRole === 'admin' && clubPosition === 'Thành viên chính thức'
+            ? 'Ban Chủ nhiệm'
+            : clubPosition;
+
         const member = await User.create({
             fullName: fullName.trim(),
             email: normalizedEmail,
             password: hashedPassword,
-            role: role === 'board_leader' ? 'board_leader' : 'member',
+            role: normalizedRole,
             status: ['active', 'pending', 'locked'].includes(status) ? status : 'active',
             department: department || null,
-            clubPosition,
+            clubPosition: resolvedPosition,
             studentId: String(studentId || '').trim(),
             phone: String(phone || '').trim(),
             faculty: String(faculty || '').trim(),
@@ -176,13 +188,18 @@ export const updateMember = async (req, res) => {
             return res.status(400).json({ success: false, message: validationError });
         }
 
-        const member = await User.findOne({
-            _id: req.params.id,
-            role: { $in: ['member', 'board_leader'] }
-        });
+        const member = await User.findById(req.params.id);
 
         if (!member) {
             return res.status(404).json({ success: false, message: 'Không tìm thấy thành viên.' });
+        }
+
+        const isSelf = String(member._id) === String(req.user.id);
+        if (isSelf && role && role !== 'admin') {
+            return res.status(400).json({ success: false, message: 'Không thể tự hạ quyền quản trị viên của tài khoản đang đăng nhập.' });
+        }
+        if (isSelf && status && status !== 'active') {
+            return res.status(400).json({ success: false, message: 'Không thể tự khóa hoặc vô hiệu hóa tài khoản đang đăng nhập.' });
         }
 
         const prevDeptId = member.department;
@@ -211,7 +228,7 @@ export const updateMember = async (req, res) => {
             }
         }
 
-        if (role && ['member', 'board_leader'].includes(role)) member.role = role;
+        if (role && ['member', 'board_leader', 'admin'].includes(role)) member.role = role;
         if (clubPosition) member.clubPosition = clubPosition;
         if (studentId !== undefined) member.studentId = String(studentId).trim();
         if (phone !== undefined) member.phone = String(phone).trim();
@@ -381,10 +398,13 @@ export const rejectMember = async (req, res) => {
 
 export const lockMember = async (req, res) => {
     try {
+        if (String(req.params.id) === String(req.user.id)) {
+            return res.status(400).json({ success: false, message: 'Không thể tự khóa tài khoản đang đăng nhập.' });
+        }
+
         const member = await User.findOneAndUpdate(
             {
                 _id: req.params.id,
-                role: { $in: ['member', 'board_leader'] },
                 status: 'active'
             },
             { status: 'locked' },
@@ -416,7 +436,6 @@ export const unlockMember = async (req, res) => {
         const member = await User.findOneAndUpdate(
             {
                 _id: req.params.id,
-                role: { $in: ['member', 'board_leader'] },
                 status: 'locked'
             },
             { status: 'active' },
@@ -443,10 +462,7 @@ export const unlockMember = async (req, res) => {
 
 export const getMemberQR = async (req, res) => {
     try {
-        const member = await User.findOne({
-            _id: req.params.id,
-            role: { $in: ['member', 'board_leader'] }
-        });
+        const member = await User.findById(req.params.id);
 
         if (!member) {
             return res.status(404).json({ success: false, message: 'Không tìm thấy thành viên.' });

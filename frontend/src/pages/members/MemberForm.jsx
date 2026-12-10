@@ -184,6 +184,7 @@ export default function MemberForm() {
                         <select name="role" value={form.role} onChange={handleChange}>
                             <option value="member">Thành viên (member)</option>
                             <option value="board_leader">Trưởng ban / Điều phối (board_leader)</option>
+                            <option value="admin">Ban Chủ nhiệm / Quản trị viên (admin)</option>
                         </select>
                     </div>
 
